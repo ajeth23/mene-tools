@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=web",
-    "build": "npm run build --workspace=web && node -e \"const fs = require('fs'); fs.rmSync('dist', { recursive: true, force: true }); fs.cpSync('apps/web/out', 'dist', { recursive: true });\"",
+    "build": "npm run build --workspace=web && node -e \"const fs = require('fs'); const path = require('path'); fs.rmSync('dist', { recursive: true, force: true }); fs.cpSync('apps/web/out', 'dist', { recursive: true }); const mediaDir = path.join('dist', '_next', 'static', 'media'); if (fs.existsSync(mediaDir)) { for (const f of fs.readdirSync(mediaDir)) { if (/^ort-wasm.*\\.wasm$/.test(f)) fs.rmSync(path.join(mediaDir, f), { force: true }); } }\"",
 
     "start": "npm run start --workspace=web",
     "lint": "npm run lint --workspace=web",

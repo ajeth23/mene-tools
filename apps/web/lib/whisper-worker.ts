@@ -1,9 +1,13 @@
 // Dedicated Web Worker for 100% local Whisper transcription via @huggingface/transformers
 import { pipeline, env, type AutomaticSpeechRecognitionPipeline } from "@huggingface/transformers";
 
-// Always fetch models from Hugging Face CDN and cache in browser Cache API
+// Always fetch models & ONNX WASM runtime from CDN and cache in browser Cache API
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+if (env.backends?.onnx?.wasm) {
+  env.backends.onnx.wasm.wasmPaths =
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
+}
 
 let activeModelId = "";
 let activeDevice: "webgpu" | "wasm" = "wasm";
