@@ -999,110 +999,183 @@ button:disabled {
 }
 
 /* ============================================================================
-   TOOL WORKSPACE PAGE (SWISS EDITORIAL)
+   TOOL WORKSPACE PAGE (MINIMAL iOS SHEET + MOBILE-FIRST)
    ============================================================================ */
 .tool-page {
-  background: var(--canvas);
+  background: #f5f5f7;
   color: var(--ink);
 }
+.dark .tool-page {
+  background: #000000;
+}
+
 .tool-page-content {
   width: 100%;
-  max-width: 1080px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 28px 28px 56px;
+  padding: 20px 24px calc(56px + env(safe-area-inset-bottom, 0px));
 }
-.tool-page-heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 2px 0 20px;
+
+.tool-page-header {
+  margin-bottom: 18px;
 }
-.tool-page-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  flex-shrink: 0;
-}
-.tool-page-title {
-  max-width: 680px;
-  min-width: 0;
-}
-.tool-page-title h1 {
+.tool-page-header h1 {
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.6vw, 28px);
+  font-size: clamp(24px, 3vw, 30px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--ink);
 }
-.tool-page-title p {
+.tool-page-header p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
-  margin-top: 2px;
+  margin-top: 4px;
+  max-width: 600px;
 }
-.tool-page-actions {
-  display: flex;
+
+.ios-circle-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  flex-shrink: 0;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--ink-secondary);
+  transition: transform 0.14s, color 0.14s, border-color 0.14s;
 }
-.workspace-trust {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 12px 0 20px;
-  border-top: 1px solid var(--line);
+.dark .ios-circle-btn {
+  background: #141417;
+  border-color: #232329;
 }
-.workspace-trust svg {
+.ios-circle-btn:active {
+  transform: scale(0.94);
+}
+.ios-circle-btn:hover,
+.ios-circle-btn.is-favorite {
   color: var(--accent);
-}
-.trust-divider {
-  height: 3px;
-  width: 3px;
-  border-radius: 50%;
-  background: var(--line-strong);
+  border-color: var(--accent-border);
 }
 
 .tool-canvas {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 28px;
-  min-height: 340px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 20px;
+  padding: 24px;
+  min-height: 280px;
 }
+.dark .tool-canvas {
+  background: #111114;
+  border-color: #222228;
+}
+
 .tool-canvas :where(button, input, select, textarea) {
-  transition: border-color 0.14s, background-color 0.14s, color 0.14s;
+  transition: border-color 0.14s, background-color 0.14s, color 0.14s, transform 0.12s;
 }
 .tool-canvas :where(button) {
   text-transform: none;
   letter-spacing: normal;
 }
 .tool-canvas :where(textarea) {
-  line-height: 1.7;
-  font-size: 13.5px;
+  line-height: 1.65;
+  font-size: 14px;
 }
 .tool-canvas :where(input:not([type="range"]):not([type="checkbox"]):not([type="file"]):not([type="color"]), select) {
-  min-height: 40px;
-  font-size: 13.5px;
+  min-height: 42px;
+  font-size: 14px;
 }
 .tool-canvas :where(.border-dashed) {
-  background: var(--surface-hover);
-  border-color: var(--line);
-  border-radius: 10px;
+  border-radius: 16px;
 }
-.tool-canvas :where(.border-dashed):hover {
-  border-color: var(--accent);
+
+/* iOS Segmented Control */
+.ios-segmented {
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #efeff2;
+}
+.dark .ios-segmented {
+  background: #1c1c21;
+}
+.ios-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background-color 0.16s, color 0.16s, box-shadow 0.16s;
+  cursor: pointer;
+}
+.ios-segment.is-active {
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.dark .ios-segment.is-active {
+  background: #2c2c33;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* iOS Toggle Switch */
+.ios-switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #d4d4d8;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.dark .ios-switch {
+  background: #32323a;
+}
+.ios-switch.is-on {
+  background: var(--accent);
+}
+.ios-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ios-switch.is-on .ios-switch-thumb {
+  transform: translateX(18px);
+}
+
+/* iOS Grouped Disclosure Sheet */
+.ios-group-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.dark .ios-group-card {
+  background: #111114;
+  border-color: #222228;
+}
+.ios-group-card > details + details {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.dark .ios-group-card > details + details {
+  border-top-color: #1f1f25;
 }
 
 /* ============================================================================
@@ -1171,14 +1244,15 @@ button:disabled {
 
 @media (max-width: 560px) {
   .site-navbar-inner {
-    padding: 0 18px;
-  }
-  .home-main,
-  .tool-page-content {
-    padding-inline: 18px;
+    padding: 0 16px;
+    height: 56px;
   }
   .home-main {
+    padding-inline: 18px;
     padding-top: 32px;
+  }
+  .tool-page-content {
+    padding: 14px 14px calc(44px + env(safe-area-inset-bottom, 0px));
   }
   .tools-grid {
     grid-template-columns: 1fr;
@@ -1187,7 +1261,12 @@ button:disabled {
     gap: 20px;
   }
   .tool-canvas {
-    padding: 18px;
+    padding: 16px;
+    border-radius: 18px;
+  }
+  /* Prevent iOS Safari zoom on input focus */
+  .tool-canvas :where(input:not([type="range"]):not([type="checkbox"]):not([type="file"]):not([type="color"]), select, textarea) {
+    font-size: 16px;
   }
   .search-box kbd {
     display: none;
@@ -1195,7 +1274,7 @@ button:disabled {
   .workspace-footer-inner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px 18px;
+    padding: 20px 16px;
   }
 }
 

@@ -6,11 +6,11 @@ import { notFound } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
   Star,
-  ArrowLeft,
+  ChevronLeft,
   ArrowRight,
-  ChevronRight,
-  CheckCircle,
-  Link as LinkIcon
+  Check,
+  Share,
+  ChevronDown,
 } from "lucide-react";
 import { TOOLS_LIST, getToolPath } from "@/lib/tools-config";
 import Header from "@/components/Header";
@@ -196,123 +196,124 @@ export default function ToolPageClient({ slug }: ToolPageClientProps) {
   return (
     <div className="tool-page min-h-screen flex flex-col justify-between">
       <div>
-        {/* Sticky Header */}
         <Header />
 
-        {/* Workspace navigation area */}
-        <div className="tool-page-content" id="main-content" tabIndex={-1}>
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 mb-4">
-            <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-1.5 font-medium transition-colors">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>All tools</span>
+        <main className="tool-page-content" id="main-content" tabIndex={-1}>
+          {/* iOS-style Minimal Top Action Bar */}
+          <nav aria-label="Breadcrumb" className="flex items-center justify-between gap-3 mb-5">
+            <Link
+              href={`/${tool.category.toLowerCase()}`}
+              className="inline-flex items-center gap-1 text-sm font-medium text-orange-600 dark:text-orange-400 hover:opacity-80 transition-opacity -ml-1.5 py-1.5 px-1.5 rounded-lg"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>{tool.category}</span>
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-700" />
-            <Link href={`/${tool.category.toLowerCase()}`} className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
-              {tool.category}
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-700" />
-            <span className="text-zinc-900 dark:text-zinc-100 font-medium">{tool.name}</span>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className={`ios-circle-btn ${isFavorite ? "is-favorite" : ""}`}
+                onClick={toggleFavorite}
+                aria-pressed={isFavorite}
+                aria-label={isFavorite ? "Remove from saved" : "Save tool"}
+                title={isFavorite ? "Saved" : "Save tool"}
+              >
+                <Star size={16} className={isFavorite ? "fill-current" : ""} />
+              </button>
+              <button
+                type="button"
+                className="ios-circle-btn"
+                onClick={handleCopyLink}
+                aria-label={copiedLink ? "Link copied" : "Copy link"}
+                title={copiedLink ? "Link copied" : "Share link"}
+              >
+                {copiedLink ? (
+                  <Check size={16} className="text-emerald-500" />
+                ) : (
+                  <Share size={15} />
+                )}
+              </button>
+            </div>
           </nav>
 
-          {/* Compact Header */}
-          <div className="tool-page-heading">
-            <div className="tool-page-icon"><ToolIcon name={tool.iconName} size={20} /></div>
-            <div className="tool-page-title">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1>{tool.name}</h1>
-                {tool.isNew && <span className="new-badge">New</span>}
-              </div>
-              <p>{tool.description}</p>
+          {/* Calm, Minimal Tool Title */}
+          <header className="tool-page-header">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1>{tool.name}</h1>
+              {tool.isNew && <span className="new-badge">New</span>}
             </div>
-            <div className="tool-page-actions">
-              <button className={`secondary-button ${isFavorite ? "is-favorite" : ""}`} onClick={toggleFavorite} aria-pressed={isFavorite}>
-                <Star size={14} className={isFavorite ? "fill-current" : ""} />
-                {isFavorite ? "Saved" : "Save"}
-              </button>
-              <button className="icon-button" onClick={handleCopyLink} aria-label={copiedLink ? "Link copied" : "Copy tool link"}>
-                {copiedLink ? <CheckCircle size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-              </button>
-            </div>
-          </div>
+            <p>{tool.description}</p>
+          </header>
 
-          {/* Interactive Tool Canvas */}
+          {/* Elevated iOS Sheet Tool Canvas */}
           <div className="tool-canvas">
             {renderToolComponent()}
           </div>
 
-          {/* Minimal 3-Step Strip */}
-          <section className="mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800/80" aria-label="How it works">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-5">
-              How it works
-            </h2>
-            <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {tool.howItWorks.map((step, idx) => (
-                <li key={idx} className="flex items-start gap-3 text-sm">
-                  <span className="text-xs font-mono font-semibold text-orange-500 pt-0.5 shrink-0">
-                    0{idx + 1}
-                  </span>
-                  <span className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                    {step}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
+          {/* Compact iOS Grouped Disclosure Sheet (Steps + FAQs, crawlable in HTML) */}
+          <section className="mt-8 space-y-6" aria-label="Guide and questions">
+            <div className="ios-group-card">
+              <details className="group">
+                <summary className="list-none px-4 sm:px-5 min-h-[48px] flex items-center justify-between text-sm font-medium text-zinc-900 dark:text-zinc-100 cursor-pointer">
+                  <span>How it works</span>
+                  <ChevronDown className="w-4 h-4 text-zinc-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <ol className="px-4 sm:px-5 pb-4 pt-1 space-y-2.5 border-t border-zinc-100 dark:border-zinc-900">
+                  {tool.howItWorks.map((step, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      <span className="font-mono text-xs font-semibold text-orange-500 pt-0.5 shrink-0">
+                        {idx + 1}.
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
 
-          {/* Compact Collapsible FAQs (all answers present in HTML for SEO) */}
-          <section className="mt-10 pt-8 border-t border-zinc-200 dark:border-zinc-800/80" aria-label="Frequently asked questions">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-4">
-              FAQ
-            </h2>
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800/80 border-y border-zinc-200 dark:border-zinc-800/80">
               {tool.faqs.map((faq, index) => (
                 <details key={index} className="group">
-                  <summary className="list-none w-full text-left py-3.5 flex items-center justify-between text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:text-orange-600 dark:hover:text-orange-400 transition-colors cursor-pointer">
+                  <summary className="list-none px-4 sm:px-5 min-h-[48px] py-3 flex items-center justify-between gap-3 text-sm font-medium text-zinc-900 dark:text-zinc-100 cursor-pointer">
                     <span>{faq.question}</span>
-                    <span className="text-zinc-400 text-base pl-3 shrink-0 select-none group-open:hidden">+</span>
-                    <span className="text-zinc-400 text-base pl-3 shrink-0 select-none hidden group-open:inline">−</span>
+                    <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
-                  <p className="pb-4 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-3xl">
+                  <p className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
                     {faq.answer}
                   </p>
                 </details>
               ))}
             </div>
-          </section>
 
-          {/* Minimal Related Tools Row */}
-          {relatedTools.length > 0 && (
-            <section className="mt-10 pt-8 border-t border-zinc-200 dark:border-zinc-800/80" aria-label="Related tools">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-4">
-                Related tools
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {relatedTools.map((rel) => (
-                  <Link
-                    key={rel.id}
-                    href={getToolPath(rel.category, rel.slug)}
-                    className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0a0a0b] hover:border-zinc-900 dark:hover:border-zinc-400 transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-zinc-900 dark:text-zinc-100 group-hover:text-orange-500 transition-colors shrink-0">
-                        <ToolIcon name={rel.iconName} size={17} />
+            {/* Horizontal / Compact Related Tools Pills */}
+            {relatedTools.length > 0 && (
+              <div className="space-y-2.5">
+                <h2 className="px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  Related
+                </h2>
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible">
+                  {relatedTools.map((rel) => (
+                    <Link
+                      key={rel.id}
+                      href={getToolPath(rel.category, rel.slug)}
+                      className="group flex items-center justify-between gap-2.5 px-4 min-h-[46px] rounded-2xl bg-white dark:bg-[#141417] border border-zinc-200/70 dark:border-zinc-800/80 hover:border-orange-500/60 transition-colors shrink-0 sm:shrink"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span className="text-zinc-700 dark:text-zinc-300 group-hover:text-orange-500 transition-colors shrink-0">
+                          <ToolIcon name={rel.iconName} size={16} />
+                        </span>
+                        <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                          {rel.name}
+                        </span>
                       </span>
-                      <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
-                        {rel.name}
-                      </span>
-                      {rel.isNew && <span className="new-badge">New</span>}
-                    </span>
-                    <ArrowRight size={15} className="text-zinc-400 group-hover:text-orange-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-                  </Link>
-                ))}
+                      <ArrowRight size={14} className="text-zinc-400 group-hover:text-orange-500 transition-colors shrink-0" />
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </section>
-          )}
-        </div>
+            )}
+          </section>
+        </main>
       </div>
 
-      {/* Shared Footer component */}
       <Footer />
     </div>
   );

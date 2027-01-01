@@ -3,14 +3,13 @@
 import { useState, useRef, useEffect } from "react";
 import {
   Upload,
-  RefreshCw,
   Copy,
   Check,
   Download,
-  Lock,
   X,
   AlertTriangle,
   Play,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   extractAudio16kMono,
@@ -24,13 +23,13 @@ type ModelTier = "tiny" | "base" | "small";
 type OutputTab = "text" | "timestamps" | "srt" | "vtt";
 
 const MODEL_OPTIONS: Record<ModelTier, { id: string; label: string; size: string }> = {
-  tiny: { id: "onnx-community/whisper-tiny", label: "Fast", size: "~40 MB" },
-  base: { id: "onnx-community/whisper-base", label: "Balanced", size: "~75 MB" },
-  small: { id: "onnx-community/whisper-small", label: "Accurate", size: "~250 MB" },
+  tiny: { id: "onnx-community/whisper-tiny", label: "Fast", size: "40 MB" },
+  base: { id: "onnx-community/whisper-base", label: "Balanced", size: "75 MB" },
+  small: { id: "onnx-community/whisper-small", label: "Accurate", size: "250 MB" },
 };
 
 const LANGUAGES = [
-  { code: "auto", label: "Auto-detect" },
+  { code: "auto", label: "Auto" },
   { code: "english", label: "English" },
   { code: "spanish", label: "Spanish" },
   { code: "french", label: "French" },
@@ -38,7 +37,7 @@ const LANGUAGES = [
   { code: "japanese", label: "Japanese" },
   { code: "chinese", label: "Chinese" },
   { code: "korean", label: "Korean" },
-  { code: "tagalog", label: "Tagalog / Filipino" },
+  { code: "tagalog", label: "Tagalog" },
   { code: "portuguese", label: "Portuguese" },
   { code: "hindi", label: "Hindi" },
   { code: "arabic", label: "Arabic" },
@@ -61,8 +60,10 @@ export default function VideoTranscriber() {
   const [modelTier, setModelTier] = useState<ModelTier>("base");
   const [language, setLanguage] = useState<string>("auto");
   const [task, setTask] = useState<"transcribe" | "translate">("transcribe");
+  const [showOptions, setShowOptions] = useState<boolean>(false);
 
   const [loading, setLoading] = useState<boolean>(false);
+  const [phase, setPhase] = useState<"idle" | "extracting" | "downloading" | "transcribing">("idle");
   const [stage, setStage] = useState<string>("");
   const [progress, setProgress] = useState<number>(0);
   const [deviceUsed, setDeviceUsed] = useState<string>("");
@@ -97,7 +98,7 @@ export default function VideoTranscriber() {
       /\.(mp4|mov|m4v|webm|mkv|mp3|wav|m4a|ogg|flac)$/i.test(f.name);
 
     if (!valid) {
-      setError("Unsupported file. Use MP4, MOV, WebM, MP3, WAV, or M4A.");
+      setError("Use MP4, MOV, WebM, MP3, WAV, or M4A.");
       return;
     }
 
@@ -116,6 +117,7 @@ export default function VideoTranscriber() {
     setDeviceUsed("");
     setProgress(0);
     setStage("");
+    setPhase("idle");
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,6 +143,7 @@ export default function VideoTranscriber() {
     setMediaUrl("");
     setDuration(0);
     setLoading(false);
+    setPhase("idle");
     setProgress(0);
     setStage("");
     setError("");
@@ -153,6 +156,7 @@ export default function VideoTranscriber() {
     workerRef.current?.terminate();
     workerRef.current = null;
     setLoading(false);
+    setPhase("idle");
     setStage("");
     setProgress(0);
   };
@@ -160,11 +164,12 @@ export default function VideoTranscriber() {
   const handleTranscribe = async () => {
     if (!file || loading) return;
     setLoading(true);
+    setPhase("extracting");
     setError("");
     setTranscript("");
     setChunks([]);
-    setProgress(5);
-    setStage("Extracting 16 kHz audio locally…");
+    setProgress(0);
+    setStage("Extracting audio…");
 
     try {
       const { audio, duration: audioDur } = await extractAudio16kMono(file);
@@ -183,16 +188,26 @@ export default function VideoTranscriber() {
         const onMessage = (e: MessageEvent) => {
           const msg = e.data;
           if (msg.type === "status") {
-            setStage(msg.stage);
-            if (typeof msg.progress === "number") setProgress(msg.progress);
+            if (msg.phase === "transcribing") {
+              setPhase("transcribing");
+              setStage(msg.stage);
+              setProgress(100);
+            } else {
+              setStage(msg.stage);
+            }
           } else if (msg.type === "download") {
-            setStage(`Downloading model (${msg.progress}%)…`);
-            setProgress(Math.max(10, Math.min(90, msg.progress)));
+            setPhase("downloading");
+            const pct = typeof msg.progress === "number" ? msg.progress : 0;
+            setProgress((prev) => Math.max(prev, pct));
+            const mbInfo =
+              msg.totalMB > 0 ? ` · ${msg.loadedMB}/${msg.totalMB} MB` : "";
+            setStage(`Downloading model${mbInfo}`);
           } else if (msg.type === "complete") {
             cleanup();
             setTranscript(msg.text || "");
             setChunks(Array.isArray(msg.chunks) ? msg.chunks : []);
-            setDeviceUsed(msg.device ? String(msg.device).toUpperCase() : "LOCAL");
+            setDeviceUsed(msg.device ? String(msg.device).toUpperCase() : "");
+            setPhase("idle");
             setProgress(100);
             setStage("");
             resolve();
@@ -204,7 +219,7 @@ export default function VideoTranscriber() {
 
         const onError = (err: ErrorEvent) => {
           cleanup();
-          reject(new Error(err.message || "Worker execution error."));
+          reject(new Error(err.message || "Worker error."));
         };
 
         const cleanup = () => {
@@ -227,10 +242,9 @@ export default function VideoTranscriber() {
         );
       });
     } catch (err: unknown) {
+      setPhase("idle");
       setError(
-        err instanceof Error
-          ? err.message
-          : "Could not transcribe this file. Try a shorter clip or Fast model."
+        err instanceof Error ? err.message : "Could not transcribe this file."
       );
     } finally {
       setLoading(false);
@@ -283,28 +297,18 @@ export default function VideoTranscriber() {
   };
 
   return (
-    <div className="space-y-5 font-sans">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">
-          Whisper ONNX · Cached in browser
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-          <Lock className="w-3.5 h-3.5" />
-          <span>Local only</span>
-        </span>
-      </div>
-
+    <div className="space-y-4 font-sans">
       <input
         ref={fileInputRef}
         type="file"
         accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.mp3,.wav,.m4a,.ogg,.flac"
         onChange={handleFileInput}
         className="hidden"
-        aria-label="Upload video or audio to transcribe"
+        aria-label="Upload video or audio"
       />
 
       {error && (
-        <div className="flex items-center gap-2 px-4 py-3 rounded-lg border border-red-200 dark:border-red-900/40 bg-red-50/70 dark:bg-red-950/20 text-xs text-red-600 dark:text-red-400">
+        <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-950/30 text-xs text-red-600 dark:text-red-400">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -327,303 +331,281 @@ export default function VideoTranscriber() {
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`border border-dashed rounded-xl py-16 px-6 text-center transition-colors cursor-pointer ${
+          className={`rounded-2xl border border-dashed py-14 sm:py-16 px-6 text-center transition-colors cursor-pointer ${
             isDragging
-              ? "border-orange-500 bg-orange-50/30 dark:bg-orange-950/10"
-              : "border-zinc-300 dark:border-zinc-800 hover:border-orange-500 bg-zinc-50/50 dark:bg-zinc-950"
+              ? "border-orange-500 bg-orange-50/40 dark:bg-orange-950/20"
+              : "border-zinc-300 dark:border-zinc-800 hover:border-orange-500 bg-zinc-50/70 dark:bg-zinc-900/40"
           }`}
         >
-          <div className="w-11 h-11 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-center mx-auto text-zinc-900 dark:text-zinc-100 mb-4">
+          <div className="w-12 h-12 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center mx-auto text-zinc-900 dark:text-zinc-100 mb-3.5">
             <Upload className="w-5 h-5" strokeWidth={1.7} />
           </div>
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Drop a video or audio file, or click to browse
+          <p className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100">
+            Select video or audio
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
-            MP4 · MOV · WebM · MP3 · WAV · M4A — exports TXT, SRT &amp; VTT
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            MP4 · MOV · WebM · MP3 · WAV · M4A
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Media Preview + Transcript Output */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                  {file.name}
-                </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {formatBytes(file.size)}
-                  {duration > 0 ? ` · ${formatShortTime(duration)}` : ""}
-                  {deviceUsed ? ` · ${deviceUsed}` : ""}
-                </p>
-              </div>
+        <div className="space-y-4">
+          {/* File Pill Header */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                {file.name}
+              </p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {formatBytes(file.size)}
+                {duration > 0 ? ` · ${formatShortTime(duration)}` : ""}
+                {deviceUsed ? ` · ${deviceUsed}` : ""}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowOptions((v) => !v)}
+                aria-expanded={showOptions}
+                className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  showOptions
+                    ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950"
+                    : "bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{MODEL_OPTIONS[modelTier].label}</span>
+              </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer shrink-0"
+                aria-label="Clear file"
+                className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center justify-center cursor-pointer"
               >
-                Clear
+                <X className="w-4 h-4" />
               </button>
             </div>
+          </div>
 
-            <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center">
-              {isVideo ? (
-                <video
-                  ref={mediaRef as React.RefObject<HTMLVideoElement>}
+          {/* Media Preview */}
+          <div className="rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+            {isVideo ? (
+              <video
+                ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                src={mediaUrl}
+                controls
+                playsInline
+                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                className="w-full max-h-[260px] sm:max-h-[320px] bg-black"
+              />
+            ) : (
+              <div className="p-4">
+                <audio
+                  ref={mediaRef as React.RefObject<HTMLAudioElement>}
                   src={mediaUrl}
                   controls
                   onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-                  className="w-full max-h-[280px] bg-black"
+                  className="w-full"
                 />
-              ) : (
-                <div className="w-full p-5">
-                  <audio
-                    ref={mediaRef as React.RefObject<HTMLAudioElement>}
-                    src={mediaUrl}
-                    controls
-                    onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-                    className="w-full"
-                  />
-                </div>
-              )}
-            </div>
-
-            {loading && (
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs text-zinc-500">
-                  <span>{stage || "Transcribing…"}</span>
-                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                    {progress}%
-                  </span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                  <div
-                    className="h-full bg-orange-500 transition-all duration-200"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Transcript Result Panel */}
-            {transcript && (
-              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1">
-                    {(
-                      [
-                        { id: "text", label: "Text" },
-                        { id: "timestamps", label: "Timestamps" },
-                        { id: "srt", label: "SRT" },
-                        { id: "vtt", label: "VTT" },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                          activeTab === tab.id
-                            ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950"
-                            : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handleCopy}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 cursor-pointer"
-                    >
-                      {copied ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-500" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Copy
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDownload("txt")}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 cursor-pointer"
-                    >
-                      <Download className="w-3 h-3" />
-                      TXT
-                    </button>
-                    {chunks.length > 0 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("srt")}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 cursor-pointer"
-                        >
-                          SRT
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("vtt")}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 cursor-pointer"
-                        >
-                          VTT
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="p-4 max-h-80 overflow-y-auto">
-                  {activeTab === "timestamps" && chunks.length > 0 ? (
-                    <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                      {chunks.map((chunk, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => seekTo(chunk.timestamp[0] ?? 0)}
-                          className="w-full py-2 text-left flex items-start gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 rounded px-1.5 transition-colors cursor-pointer group"
-                        >
-                          <span className="inline-flex items-center gap-1 text-xs font-mono text-orange-600 dark:text-orange-400 shrink-0 pt-0.5">
-                            <Play className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                            {formatShortTime(chunk.timestamp[0])}
-                          </span>
-                          <span className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                            {chunk.text}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <pre className="whitespace-pre-wrap break-words text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed font-sans">
-                      {activeTextOutput}
-                    </pre>
-                  )}
-                </div>
               </div>
             )}
           </div>
 
-          {/* Right: Minimal Controls */}
-          <div className="lg:col-span-5 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 space-y-5 bg-white dark:bg-zinc-950">
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
-                Model
-              </label>
-              <div className="grid grid-cols-3 gap-1.5">
+          {/* iOS Grouped Options Sheet (compact, collapsible) */}
+          {showOptions && (
+            <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 p-3.5 space-y-3">
+              {/* Model Segmented Control */}
+              <div className="ios-segmented grid-cols-3">
                 {(["tiny", "base", "small"] as const).map((tier) => (
                   <button
                     key={tier}
                     type="button"
                     disabled={loading}
                     onClick={() => setModelTier(tier)}
-                    className={`py-2 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
-                      modelTier === tier
-                        ? "border-orange-500 bg-orange-50/50 dark:bg-orange-950/20 text-zinc-950 dark:text-white"
-                        : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400"
-                    }`}
+                    className={`ios-segment ${modelTier === tier ? "is-active" : ""}`}
                   >
-                    <span className="block text-xs font-semibold">
-                      {MODEL_OPTIONS[tier].label}
-                    </span>
-                    <span className="block text-[10.5px] font-mono text-zinc-400 mt-0.5">
+                    <span>{MODEL_OPTIONS[tier].label}</span>
+                    <span className="text-[10px] opacity-60 ml-1 hidden sm:inline">
                       {MODEL_OPTIONS[tier].size}
                     </span>
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="whisper-lang"
-                className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block"
-              >
-                Language
-              </label>
-              <select
-                id="whisper-lang"
-                disabled={loading}
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="w-full px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {/* Language & Task Grouped Rows */}
+              <div className="rounded-xl bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-900 overflow-hidden">
+                <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                  <label htmlFor="whisper-lang" className="text-sm text-zinc-700 dark:text-zinc-300">
+                    Language
+                  </label>
+                  <select
+                    id="whisper-lang"
+                    disabled={loading}
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="bg-transparent text-right text-sm font-medium text-zinc-900 dark:text-zinc-100 outline-none cursor-pointer"
+                  >
+                    {LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code} className="bg-white dark:bg-zinc-950">
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
-                Task
-              </label>
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => setTask("transcribe")}
-                  className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    task === "transcribe"
-                      ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                  }`}
-                >
-                  Transcribe
-                </button>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => setTask("translate")}
-                  className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    task === "translate"
-                      ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                  }`}
-                >
-                  Translate to EN
-                </button>
+                <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                  <span className="text-sm text-zinc-700 dark:text-zinc-300">Translate to English</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={task === "translate"}
+                    disabled={loading}
+                    onClick={() =>
+                      setTask((prev) => (prev === "translate" ? "transcribe" : "translate"))
+                    }
+                    className={`ios-switch ${task === "translate" ? "is-on" : ""}`}
+                  >
+                    <span className="ios-switch-thumb" />
+                  </button>
+                </div>
               </div>
             </div>
+          )}
 
-            <div className="space-y-2 pt-1">
+          {/* Smooth Monotonic Progress Bar */}
+          {loading && (
+            <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 px-4 py-3.5 space-y-2">
+              <div className="flex items-center justify-between text-xs gap-2">
+                <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate">
+                  {stage || "Working…"}
+                </span>
+                <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100 shrink-0">
+                  {phase === "downloading" ? `${progress}%` : ""}
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                {phase === "downloading" ? (
+                  <div
+                    className="h-full bg-orange-500 rounded-full transition-all duration-300 ease-out"
+                    style={{ width: `${Math.max(3, progress)}%` }}
+                  />
+                ) : (
+                  <div className="h-full w-1/3 bg-orange-500 rounded-full animate-pulse" />
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Primary Mobile-Friendly CTA */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleTranscribe}
+              disabled={loading}
+              className="flex-1 min-h-[48px] px-5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-[15px] font-semibold transition-all disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? "Transcribing…" : transcript ? "Transcribe Again" : "Transcribe"}
+            </button>
+            {loading && (
               <button
                 type="button"
-                onClick={handleTranscribe}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                onClick={handleCancel}
+                className="min-h-[48px] px-4 rounded-xl bg-zinc-100 dark:bg-zinc-900 text-sm font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
-                {loading ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Transcribing…</span>
-                  </>
-                ) : (
-                  <span>Transcribe Locally</span>
-                )}
+                Cancel
               </button>
-
-              {loading && (
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="w-full flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-red-500 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </button>
-              )}
-            </div>
+            )}
           </div>
+
+          {/* Transcript Output Sheet */}
+          {transcript && (
+            <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
+              <div className="p-2.5 border-b border-zinc-100 dark:border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="ios-segmented grid-cols-4 w-full sm:w-auto">
+                  {(
+                    [
+                      { id: "text", label: "Text" },
+                      { id: "timestamps", label: "Sync" },
+                      { id: "srt", label: "SRT" },
+                      { id: "vtt", label: "VTT" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`ios-segment ${activeTab === tab.id ? "is-active" : ""}`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-zinc-100 dark:bg-zinc-900 text-xs font-medium text-zinc-800 dark:text-zinc-200 cursor-pointer shrink-0"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? "Copied" : "Copy"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownload("txt")}
+                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full bg-zinc-100 dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
+                  >
+                    <Download className="w-3 h-3" />
+                    TXT
+                  </button>
+                  {chunks.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleDownload("srt")}
+                        className="px-2.5 h-8 rounded-full bg-zinc-100 dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
+                      >
+                        SRT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownload("vtt")}
+                        className="px-2.5 h-8 rounded-full bg-zinc-100 dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer shrink-0"
+                      >
+                        VTT
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-4 max-h-80 overflow-y-auto">
+                {activeTab === "timestamps" && chunks.length > 0 ? (
+                  <div className="divide-y divide-zinc-100 dark:divide-zinc-900">
+                    {chunks.map((chunk, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => seekTo(chunk.timestamp[0] ?? 0)}
+                        className="w-full py-2.5 text-left flex items-start gap-3 active:bg-zinc-100 dark:active:bg-zinc-900 rounded-lg px-1.5 transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-1 text-xs font-mono text-orange-500 shrink-0 pt-0.5">
+                          <Play className="w-2.5 h-2.5 fill-current" />
+                          {formatShortTime(chunk.timestamp[0])}
+                        </span>
+                        <span className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                          {chunk.text}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <pre className="whitespace-pre-wrap break-words text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed font-sans">
+                    {activeTextOutput}
+                  </pre>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

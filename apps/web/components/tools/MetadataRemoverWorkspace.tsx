@@ -7,7 +7,6 @@ import {
   ShieldAlert,
   Upload,
   Download,
-  RefreshCw,
   Trash2,
   FileImage,
   FileVideo,
@@ -17,7 +16,7 @@ import {
   X,
   Plus,
   ArrowRight,
-  Lock,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   inspectMediaMetadata,
@@ -59,26 +58,26 @@ function formatBytes(bytes: number): string {
 function categoryBadgeStyle(category: MetadataFinding["category"]): string {
   switch (category) {
     case "ai":
-      return "text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30";
+      return "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40";
     case "privacy":
-      return "text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-900/60 bg-orange-50/70 dark:bg-orange-950/30";
+      return "text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40";
     case "container":
-      return "text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900";
+      return "text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800";
     case "color":
-      return "text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/30";
+      return "text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40";
   }
 }
 
 function categoryLabel(category: MetadataFinding["category"]): string {
   switch (category) {
     case "ai":
-      return "AI / C2PA";
+      return "AI";
     case "privacy":
-      return "EXIF / GPS";
+      return "EXIF";
     case "container":
-      return "Container";
+      return "Meta";
     case "color":
-      return "Color";
+      return "ICC";
   }
 }
 
@@ -91,6 +90,7 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
   const [wrongMediaHint, setWrongMediaHint] = useState<"image" | "video" | null>(null);
   const [batchCleaning, setBatchCleaning] = useState(false);
   const [showTags, setShowTags] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
 
   const [imageOptions, setImageOptions] = useState<ImageCleanOptions>({
     mode: "deep",
@@ -149,15 +149,15 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
       if (validFiles.length === 0) {
         if (isVideoMode && incoming.some(isImageFile)) {
           setWrongMediaHint("image");
-          setGlobalError("That looks like an image file.");
+          setGlobalError("That looks like an image.");
         } else if (!isVideoMode && incoming.some(isVideoFile)) {
           setWrongMediaHint("video");
-          setGlobalError("That looks like a video file.");
+          setGlobalError("That looks like a video.");
         } else {
           setGlobalError(
             isVideoMode
-              ? "Unsupported file. Use MP4, MOV, M4V, WebM, or MKV."
-              : "Unsupported file. Use JPG, PNG, WebP, GIF, BMP, or AVIF."
+              ? "Use MP4, MOV, M4V, WebM, or MKV."
+              : "Use JPG, PNG, WebP, GIF, BMP, or AVIF."
           );
         }
         return;
@@ -256,7 +256,7 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
           ...entry,
           cleaning: true,
           progress: 12,
-          progressStage: isVideoMode ? "Processing video…" : "Cleaning image…",
+          progressStage: isVideoMode ? "Cleaning video…" : "Cleaning image…",
           error: "",
           result: null,
           resultUrl: null,
@@ -350,41 +350,25 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
   };
 
   return (
-    <div className="space-y-5 font-sans">
-      {/* Minimal Top Switcher */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-          <Link
-            href="/images/metadata-remover"
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              !isVideoMode
-                ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-            }`}
-          >
-            <FileImage className="w-3.5 h-3.5" />
-            <span>Image</span>
-          </Link>
-          <Link
-            href="/media/video-metadata-remover"
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              isVideoMode
-                ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-            }`}
-          >
-            <FileVideo className="w-3.5 h-3.5" />
-            <span>Video</span>
-          </Link>
-        </div>
-
-        <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-          <Lock className="w-3.5 h-3.5" />
-          <span>Local only</span>
-        </span>
+    <div className="space-y-4 font-sans">
+      {/* iOS Segmented Mode Switcher */}
+      <div className="ios-segmented grid-cols-2 max-w-[240px]">
+        <Link
+          href="/images/metadata-remover"
+          className={`ios-segment ${!isVideoMode ? "is-active" : ""}`}
+        >
+          <FileImage className="w-3.5 h-3.5" />
+          <span>Image</span>
+        </Link>
+        <Link
+          href="/media/video-metadata-remover"
+          className={`ios-segment ${isVideoMode ? "is-active" : ""}`}
+        >
+          <FileVideo className="w-3.5 h-3.5" />
+          <span>Video</span>
+        </Link>
       </div>
 
-      {/* Hidden File Input (reused for initial drop & "+ Add" button) */}
       <input
         ref={fileInputRef}
         type="file"
@@ -400,7 +384,7 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
       />
 
       {globalError && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg border border-red-200 dark:border-red-900/40 bg-red-50/70 dark:bg-red-950/20 text-xs text-red-600 dark:text-red-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-950/30 text-xs text-red-600 dark:text-red-400">
           <span className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{globalError}</span>
@@ -414,14 +398,13 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
               }
               className="inline-flex items-center gap-1 font-semibold underline"
             >
-              Switch to {wrongMediaHint === "video" ? "Video" : "Image"}
+              Open {wrongMediaHint === "video" ? "Video" : "Image"}
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           )}
         </div>
       )}
 
-      {/* Empty State Drop Zone */}
       {items.length === 0 ? (
         <div
           role="button"
@@ -439,26 +422,23 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`border border-dashed rounded-xl py-16 px-6 text-center transition-colors cursor-pointer ${
+          className={`rounded-2xl border border-dashed py-14 sm:py-16 px-6 text-center transition-colors cursor-pointer ${
             isDragging
-              ? "border-orange-500 bg-orange-50/30 dark:bg-orange-950/10"
-              : "border-zinc-300 dark:border-zinc-800 hover:border-orange-500 bg-zinc-50/50 dark:bg-zinc-950"
+              ? "border-orange-500 bg-orange-50/40 dark:bg-orange-950/20"
+              : "border-zinc-300 dark:border-zinc-800 hover:border-orange-500 bg-zinc-50/70 dark:bg-zinc-900/40"
           }`}
         >
-          <div className="w-11 h-11 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-center mx-auto text-zinc-900 dark:text-zinc-100 mb-4">
+          <div className="w-12 h-12 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center mx-auto text-zinc-900 dark:text-zinc-100 mb-3.5">
             <Upload className="w-5 h-5" strokeWidth={1.7} />
           </div>
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            {isVideoMode ? "Drop a video or click to browse" : "Drop images or click to browse"}
+          <p className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100">
+            {isVideoMode ? "Select video" : "Select images"}
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
-            {isVideoMode
-              ? "MP4 · MOV · M4V · WebM · MKV"
-              : "JPG · PNG · WebP · GIF · AVIF — batch supported"}
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            {isVideoMode ? "MP4 · MOV · WebM · MKV" : "JPG · PNG · WebP · GIF · AVIF"}
           </p>
         </div>
       ) : (
-        /* Active 2-Column Minimal Studio */
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -466,561 +446,511 @@ export default function MetadataRemoverWorkspace({ mode }: MetadataRemoverWorksp
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          className="space-y-4"
         >
-          {/* Left: Preview & Compact Audit */}
-          <div className="lg:col-span-7 space-y-4">
-            {activeItem && (
-              <>
-                {/* File Bar */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                      {activeItem.result ? activeItem.result.fileName : activeItem.file.name}
-                    </p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {activeItem.report?.format || (isVideoMode ? "Video" : "Image")} ·{" "}
-                      {formatBytes(
-                        activeItem.result ? activeItem.result.blob.size : activeItem.file.size
-                      )}
-                    </p>
-                  </div>
+          {activeItem && (
+            <>
+              {/* Compact File Header */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                    {activeItem.result ? activeItem.result.fileName : activeItem.file.name}
+                  </p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {activeItem.report?.format || (isVideoMode ? "Video" : "Image")} ·{" "}
+                    {formatBytes(
+                      activeItem.result ? activeItem.result.blob.size : activeItem.file.size
+                    )}
+                  </p>
+                </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {!isVideoMode && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {!isVideoMode && (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      aria-label="Add images"
+                      className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowOptions((v) => !v)}
+                    aria-expanded={showOptions}
+                    className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                      showOptions
+                        ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950"
+                        : "bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Options</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    aria-label="Clear"
+                    className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Batch Strip (only when >1 item) */}
+              {items.length > 1 && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => {
+                        setActiveId(item.id);
+                        setShowTags(false);
+                      }}
+                      className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-full border shrink-0 cursor-pointer transition-colors ${
+                        item.id === activeItem.id
+                          ? "border-orange-500 bg-orange-50/50 dark:bg-orange-950/20"
+                          : "border-zinc-200 dark:border-zinc-800"
+                      }`}
+                    >
+                      <div className="w-6 h-6 rounded-full overflow-hidden bg-zinc-100 dark:bg-zinc-900 shrink-0 flex items-center justify-center">
+                        {!isVideoMode ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.resultUrl || item.previewUrl}
+                            alt={item.file.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <FileVideo className="w-3 h-3 text-zinc-500" />
+                        )}
+                      </div>
+                      <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200 max-w-[90px] truncate">
+                        {item.file.name}
+                      </span>
+                      {item.result && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeItem(item.id);
+                        }}
+                        aria-label={`Remove ${item.file.name}`}
+                        className="text-zinc-400 hover:text-red-500 cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        Add
+                        <Trash2 className="w-3 h-3" />
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={clearAll}
-                      className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  </div>
+                    </div>
+                  ))}
                 </div>
+              )}
 
-                {/* Compact Batch Strip (only visible when >1 file queued) */}
-                {items.length > 1 && (
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                    {items.map((item) => {
-                      const isActive = item.id === activeItem.id;
-                      return (
-                        <div
-                          key={item.id}
-                          onClick={() => {
-                            setActiveId(item.id);
-                            setShowTags(false);
-                          }}
-                          className={`group relative flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-lg border shrink-0 cursor-pointer transition-colors ${
-                            isActive
-                              ? "border-orange-500 bg-orange-50/40 dark:bg-orange-950/20"
-                              : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-400"
-                          }`}
+              {/* Preview */}
+              <div className="rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center min-h-[200px] max-h-[320px]">
+                {isVideoMode ? (
+                  <video
+                    key={activeItem.resultUrl || activeItem.previewUrl}
+                    src={activeItem.resultUrl || activeItem.previewUrl}
+                    controls
+                    playsInline
+                    className="w-full max-h-[320px] bg-black"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeItem.resultUrl || activeItem.previewUrl}
+                    alt={activeItem.file.name}
+                    className="max-h-[320px] max-w-full object-contain"
+                  />
+                )}
+              </div>
+
+              {/* Collapsible iOS Options Sheet */}
+              {showOptions && (
+                <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 p-3.5 space-y-3">
+                  {!isVideoMode ? (
+                    <>
+                      <div className="ios-segmented grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={() => setImageOptions((prev) => ({ ...prev, mode: "deep" }))}
+                          className={`ios-segment ${imageOptions.mode === "deep" ? "is-active" : ""}`}
                         >
-                          <div className="w-7 h-7 rounded overflow-hidden bg-zinc-100 dark:bg-zinc-900 shrink-0 flex items-center justify-center">
-                            {!isVideoMode ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={item.resultUrl || item.previewUrl}
-                                alt={item.file.name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <FileVideo className="w-3.5 h-3.5 text-zinc-500" />
-                            )}
-                          </div>
-                          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 max-w-[100px] truncate">
-                            {item.file.name}
-                          </span>
-                          {item.result && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              removeItem(item.id);
-                            }}
-                            aria-label={`Remove ${item.file.name}`}
-                            className="text-zinc-400 hover:text-red-500 cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Media Preview */}
-                <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center min-h-[220px] max-h-[340px]">
-                  {isVideoMode ? (
-                    <video
-                      key={activeItem.resultUrl || activeItem.previewUrl}
-                      src={activeItem.resultUrl || activeItem.previewUrl}
-                      controls
-                      className="w-full max-h-[340px] bg-black"
-                    />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={activeItem.resultUrl || activeItem.previewUrl}
-                      alt={activeItem.file.name}
-                      className="max-h-[340px] max-w-full object-contain"
-                    />
-                  )}
-                </div>
-
-                {/* Progress Bar (during video re-encode) */}
-                {activeItem.cleaning && (
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between text-xs text-zinc-500">
-                      <span>{activeItem.progressStage || "Cleaning…"}</span>
-                      <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                        {activeItem.progress}%
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                      <div
-                        className="h-full bg-orange-500 transition-all duration-200"
-                        style={{ width: `${activeItem.progress}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {activeItem.error && (
-                  <p className="text-xs text-red-600 dark:text-red-400 px-3 py-2.5 rounded-lg border border-red-200 dark:border-red-900/40 bg-red-50/70 dark:bg-red-950/20">
-                    {activeItem.error}
-                  </p>
-                )}
-
-                {/* Compact Post-Clean Result Strip */}
-                {activeItem.result && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20">
-                    <div className="flex items-center gap-2.5 text-xs">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="font-semibold text-emerald-800 dark:text-emerald-300">
-                        Verified clean
-                      </span>
-                      <span className="text-emerald-700/80 dark:text-emerald-400/80">
-                        {activeItem.result.beforeReport.findings.length} →{" "}
-                        {activeItem.result.afterReport.findings.length} tags ·{" "}
-                        {activeItem.result.beforeReport.sha256 !== activeItem.result.afterReport.sha256
-                          ? "New SHA-256"
-                          : "Same hash"}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => triggerDownload(activeItem)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Download
-                    </button>
-                  </div>
-                )}
-
-                {/* Compact Collapsible Metadata Inspector */}
-                {activeItem.report && (
-                  <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setShowTags((v) => !v)}
-                      className="w-full px-4 py-3 flex items-center justify-between text-xs hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100">
-                        {activeItem.report.findings.length > 0 ? (
-                          <ShieldAlert className="w-4 h-4 text-orange-500" />
-                        ) : (
-                          <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                        )}
-                        {activeItem.report.findings.length === 0
-                          ? "No embedded metadata found"
-                          : `${activeItem.report.findings.length} metadata ${
-                              activeItem.report.findings.length === 1 ? "tag" : "tags"
-                            } detected`}
-                        {activeItem.report.summary.aiCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60">
-                            {activeItem.report.summary.aiCount} AI / C2PA
-                          </span>
-                        )}
-                      </span>
-                      {activeItem.report.findings.length > 0 && (
-                        <ChevronDown
-                          className={`w-4 h-4 text-zinc-400 transition-transform ${
-                            showTags ? "rotate-180" : ""
-                          }`}
-                        />
-                      )}
-                    </button>
-
-                    {showTags && activeItem.report.findings.length > 0 && (
-                      <div className="border-t border-zinc-200 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800/80 max-h-60 overflow-y-auto">
-                        {activeItem.report.findings.map((f) => (
-                          <div key={f.id} className="px-4 py-2.5 text-xs space-y-0.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                                <span
-                                  className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${categoryBadgeStyle(
-                                    f.category
-                                  )}`}
-                                >
-                                  {categoryLabel(f.category)}
-                                </span>
-                                {f.key}
-                              </span>
-                              <span className="text-[11px] text-zinc-400 font-mono">{f.source}</span>
-                            </div>
-                            <p className="text-[11.5px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-                              {f.value}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Right: Clean Minimal Controls */}
-          <div className="lg:col-span-5 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 space-y-5 bg-white dark:bg-zinc-950">
-            {!isVideoMode ? (
-              <>
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
-                    Method
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-                    <button
-                      type="button"
-                      onClick={() => setImageOptions((prev) => ({ ...prev, mode: "deep" }))}
-                      className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                        imageOptions.mode === "deep"
-                          ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                          : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                      }`}
-                    >
-                      Deep Rebuild
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setImageOptions((prev) => ({
-                          ...prev,
-                          mode: "lossless",
-                          outputFormat: "original",
-                          subtlePixelNormalize: false,
-                        }))
-                      }
-                      className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                        imageOptions.mode === "lossless"
-                          ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                          : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                      }`}
-                    >
-                      Lossless Strip
-                    </button>
-                  </div>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {imageOptions.mode === "deep"
-                      ? "Rebuilds pixels into a brand-new container."
-                      : "Removes metadata chunks with bit-exact pixels."}
-                  </p>
-                </div>
-
-                {imageOptions.mode === "deep" && (
-                  <div className="space-y-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
-                        Format
-                      </label>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {(["original", "png", "jpeg", "webp"] as const).map((fmt) => (
-                          <button
-                            key={fmt}
-                            type="button"
-                            onClick={() => setImageOptions((prev) => ({ ...prev, outputFormat: fmt }))}
-                            className={`py-1.5 rounded-lg border text-xs font-medium uppercase cursor-pointer transition-colors ${
-                              imageOptions.outputFormat === fmt
-                                ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-transparent"
-                                : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400"
-                            }`}
-                          >
-                            {fmt === "original" ? "Auto" : fmt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {imageOptions.outputFormat !== "png" && (
-                      <div className="space-y-1.5">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-zinc-500 dark:text-zinc-400">Quality</span>
-                          <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                            {Math.round(imageOptions.quality * 100)}%
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={65}
-                          max={100}
-                          value={Math.round(imageOptions.quality * 100)}
-                          onChange={(e) =>
+                          Deep Rebuild
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
                             setImageOptions((prev) => ({
                               ...prev,
-                              quality: parseInt(e.target.value, 10) / 100,
+                              mode: "lossless",
+                              outputFormat: "original",
+                              subtlePixelNormalize: false,
                             }))
                           }
-                          className="w-full accent-orange-500 h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer"
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="space-y-2.5 pt-1 border-t border-zinc-100 dark:border-zinc-800">
-                  {imageOptions.mode === "deep" && (
-                    <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={imageOptions.subtlePixelNormalize}
-                        onChange={(e) =>
-                          setImageOptions((prev) => ({
-                            ...prev,
-                            subtlePixelNormalize: e.target.checked,
-                          }))
-                        }
-                        className="accent-orange-500 w-4 h-4 rounded"
-                      />
-                      <span>Subtle pixel normalization (±1 LSB)</span>
-                    </label>
-                  )}
-
-                  {imageOptions.mode === "lossless" && (
-                    <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={imageOptions.keepColorProfile}
-                        onChange={(e) =>
-                          setImageOptions((prev) => ({
-                            ...prev,
-                            keepColorProfile: e.target.checked,
-                          }))
-                        }
-                        className="accent-orange-500 w-4 h-4 rounded"
-                      />
-                      <span>Keep ICC color profile</span>
-                    </label>
-                  )}
-
-                  <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={imageOptions.neutralFilename}
-                      onChange={(e) =>
-                        setImageOptions((prev) => ({
-                          ...prev,
-                          neutralFilename: e.target.checked,
-                        }))
-                      }
-                      className="accent-orange-500 w-4 h-4 rounded"
-                    />
-                    <span>Neutral filename (IMG_XXXX)</span>
-                  </label>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
-                    Method
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-                    <button
-                      type="button"
-                      onClick={() => setVideoOptions((prev) => ({ ...prev, mode: "lossless" }))}
-                      className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                        videoOptions.mode === "lossless"
-                          ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                          : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                      }`}
-                    >
-                      Fast Strip
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setVideoOptions((prev) => ({ ...prev, mode: "reencode" }))}
-                      className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                        videoOptions.mode === "reencode"
-                          ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-semibold"
-                          : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                      }`}
-                    >
-                      Deep Re-encode
-                    </button>
-                  </div>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {videoOptions.mode === "lossless"
-                      ? "Instant MP4/MOV atom scrub with zero quality loss."
-                      : "Rebuilds frames & audio locally into a fresh container."}
-                  </p>
-                </div>
-
-                {videoOptions.mode === "reencode" && (
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
-                      Bitrate
-                    </label>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[2.5, 5, 8].map((mbps) => (
-                        <button
-                          key={mbps}
-                          type="button"
-                          onClick={() => setVideoOptions((prev) => ({ ...prev, bitrateMbps: mbps }))}
-                          className={`py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
-                            videoOptions.bitrateMbps === mbps
-                              ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-transparent"
-                              : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400"
-                          }`}
+                          className={`ios-segment ${imageOptions.mode === "lossless" ? "is-active" : ""}`}
                         >
-                          {mbps} Mbps
+                          Lossless
                         </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                      </div>
 
-                <div className="space-y-2.5 pt-1 border-t border-zinc-100 dark:border-zinc-800">
-                  <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={videoOptions.zeroTimestamps}
-                      onChange={(e) =>
-                        setVideoOptions((prev) => ({ ...prev, zeroTimestamps: e.target.checked }))
-                      }
-                      className="accent-orange-500 w-4 h-4 rounded"
-                    />
-                    <span>Zero creation timestamps</span>
-                  </label>
+                      <div className="rounded-xl bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-900 overflow-hidden">
+                        {imageOptions.mode === "deep" && (
+                          <>
+                            <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                              <span className="text-sm text-zinc-700 dark:text-zinc-300">Format</span>
+                              <select
+                                value={imageOptions.outputFormat}
+                                onChange={(e) =>
+                                  setImageOptions((prev) => ({
+                                    ...prev,
+                                    outputFormat: e.target.value as ImageCleanOptions["outputFormat"],
+                                  }))
+                                }
+                                className="bg-transparent text-right text-sm font-medium text-zinc-900 dark:text-zinc-100 outline-none uppercase"
+                              >
+                                <option value="original" className="bg-white dark:bg-zinc-950">Auto</option>
+                                <option value="png" className="bg-white dark:bg-zinc-950">PNG</option>
+                                <option value="jpeg" className="bg-white dark:bg-zinc-950">JPEG</option>
+                                <option value="webp" className="bg-white dark:bg-zinc-950">WebP</option>
+                              </select>
+                            </div>
 
-                  {videoOptions.mode === "reencode" && (
+                            {imageOptions.outputFormat !== "png" && (
+                              <div className="px-3.5 py-2.5 space-y-1.5">
+                                <div className="flex justify-between text-xs text-zinc-500">
+                                  <span>Quality</span>
+                                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {Math.round(imageOptions.quality * 100)}%
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={65}
+                                  max={100}
+                                  value={Math.round(imageOptions.quality * 100)}
+                                  onChange={(e) =>
+                                    setImageOptions((prev) => ({
+                                      ...prev,
+                                      quality: parseInt(e.target.value, 10) / 100,
+                                    }))
+                                  }
+                                  className="w-full accent-orange-500 h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer"
+                                />
+                              </div>
+                            )}
+
+                            <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                              <span className="text-sm text-zinc-700 dark:text-zinc-300">Pixel normalization</span>
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={imageOptions.subtlePixelNormalize}
+                                onClick={() =>
+                                  setImageOptions((prev) => ({
+                                    ...prev,
+                                    subtlePixelNormalize: !prev.subtlePixelNormalize,
+                                  }))
+                                }
+                                className={`ios-switch ${imageOptions.subtlePixelNormalize ? "is-on" : ""}`}
+                              >
+                                <span className="ios-switch-thumb" />
+                              </button>
+                            </div>
+                          </>
+                        )}
+
+                        {imageOptions.mode === "lossless" && (
+                          <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                            <span className="text-sm text-zinc-700 dark:text-zinc-300">Keep ICC profile</span>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={imageOptions.keepColorProfile}
+                              onClick={() =>
+                                setImageOptions((prev) => ({
+                                  ...prev,
+                                  keepColorProfile: !prev.keepColorProfile,
+                                }))
+                              }
+                              className={`ios-switch ${imageOptions.keepColorProfile ? "is-on" : ""}`}
+                            >
+                              <span className="ios-switch-thumb" />
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                          <span className="text-sm text-zinc-700 dark:text-zinc-300">Neutral filename</span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={imageOptions.neutralFilename}
+                            onClick={() =>
+                              setImageOptions((prev) => ({
+                                ...prev,
+                                neutralFilename: !prev.neutralFilename,
+                              }))
+                            }
+                            className={`ios-switch ${imageOptions.neutralFilename ? "is-on" : ""}`}
+                          >
+                            <span className="ios-switch-thumb" />
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
                     <>
-                      <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={videoOptions.preserveAudio}
-                          onChange={(e) =>
-                            setVideoOptions((prev) => ({
-                              ...prev,
-                              preserveAudio: e.target.checked,
-                            }))
-                          }
-                          className="accent-orange-500 w-4 h-4 rounded"
-                        />
-                        <span>Preserve audio</span>
-                      </label>
+                      <div className="ios-segmented grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={() => setVideoOptions((prev) => ({ ...prev, mode: "lossless" }))}
+                          className={`ios-segment ${videoOptions.mode === "lossless" ? "is-active" : ""}`}
+                        >
+                          Fast Strip
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setVideoOptions((prev) => ({ ...prev, mode: "reencode" }))}
+                          className={`ios-segment ${videoOptions.mode === "reencode" ? "is-active" : ""}`}
+                        >
+                          Re-encode
+                        </button>
+                      </div>
 
-                      <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={videoOptions.subtlePixelNormalize}
-                          onChange={(e) =>
-                            setVideoOptions((prev) => ({
-                              ...prev,
-                              subtlePixelNormalize: e.target.checked,
-                            }))
-                          }
-                          className="accent-orange-500 w-4 h-4 rounded"
-                        />
-                        <span>Subtle frame normalization</span>
-                      </label>
+                      <div className="rounded-xl bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-900 overflow-hidden">
+                        <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                          <span className="text-sm text-zinc-700 dark:text-zinc-300">Zero timestamps</span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={videoOptions.zeroTimestamps}
+                            onClick={() =>
+                              setVideoOptions((prev) => ({
+                                ...prev,
+                                zeroTimestamps: !prev.zeroTimestamps,
+                              }))
+                            }
+                            className={`ios-switch ${videoOptions.zeroTimestamps ? "is-on" : ""}`}
+                          >
+                            <span className="ios-switch-thumb" />
+                          </button>
+                        </div>
+
+                        {videoOptions.mode === "reencode" && (
+                          <>
+                            <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                              <span className="text-sm text-zinc-700 dark:text-zinc-300">Bitrate</span>
+                              <select
+                                value={videoOptions.bitrateMbps}
+                                onChange={(e) =>
+                                  setVideoOptions((prev) => ({
+                                    ...prev,
+                                    bitrateMbps: Number(e.target.value),
+                                  }))
+                                }
+                                className="bg-transparent text-right text-sm font-medium text-zinc-900 dark:text-zinc-100 outline-none"
+                              >
+                                <option value={2.5} className="bg-white dark:bg-zinc-950">2.5 Mbps</option>
+                                <option value={5} className="bg-white dark:bg-zinc-950">5 Mbps</option>
+                                <option value={8} className="bg-white dark:bg-zinc-950">8 Mbps</option>
+                              </select>
+                            </div>
+                            <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                              <span className="text-sm text-zinc-700 dark:text-zinc-300">Keep audio</span>
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={videoOptions.preserveAudio}
+                                onClick={() =>
+                                  setVideoOptions((prev) => ({
+                                    ...prev,
+                                    preserveAudio: !prev.preserveAudio,
+                                  }))
+                                }
+                                className={`ios-switch ${videoOptions.preserveAudio ? "is-on" : ""}`}
+                              >
+                                <span className="ios-switch-thumb" />
+                              </button>
+                            </div>
+                          </>
+                        )}
+
+                        <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
+                          <span className="text-sm text-zinc-700 dark:text-zinc-300">Neutral filename</span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={videoOptions.neutralFilename}
+                            onClick={() =>
+                              setVideoOptions((prev) => ({
+                                ...prev,
+                                neutralFilename: !prev.neutralFilename,
+                              }))
+                            }
+                            className={`ios-switch ${videoOptions.neutralFilename ? "is-on" : ""}`}
+                          >
+                            <span className="ios-switch-thumb" />
+                          </button>
+                        </div>
+                      </div>
                     </>
                   )}
-
-                  <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={videoOptions.neutralFilename}
-                      onChange={(e) =>
-                        setVideoOptions((prev) => ({
-                          ...prev,
-                          neutralFilename: e.target.checked,
-                        }))
-                      }
-                      className="accent-orange-500 w-4 h-4 rounded"
-                    />
-                    <span>Neutral filename (VID_XXXX)</span>
-                  </label>
                 </div>
-              </>
-            )}
+              )}
 
-            <div className="space-y-2 pt-1">
-              <button
-                type="button"
-                onClick={handleCleanAll}
-                disabled={batchCleaning || items.some((i) => i.inspecting)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {batchCleaning ? (
+              {/* Compact Metadata Disclosure Pill */}
+              {activeItem.report && (
+                <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowTags((v) => !v)}
+                    className="w-full px-4 min-h-[44px] flex items-center justify-between text-xs cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100">
+                      {activeItem.report.findings.length > 0 ? (
+                        <ShieldAlert className="w-4 h-4 text-orange-500" />
+                      ) : (
+                        <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                      )}
+                      {activeItem.report.findings.length === 0
+                        ? "0 tags detected"
+                        : `${activeItem.report.findings.length} tags detected`}
+                      {activeItem.report.summary.aiCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                          {activeItem.report.summary.aiCount} AI
+                        </span>
+                      )}
+                    </span>
+                    {activeItem.report.findings.length > 0 && (
+                      <ChevronDown
+                        className={`w-4 h-4 text-zinc-400 transition-transform ${
+                          showTags ? "rotate-180" : ""
+                        }`}
+                      />
+                    )}
+                  </button>
+
+                  {showTags && activeItem.report.findings.length > 0 && (
+                    <div className="mx-2 mb-2 rounded-xl bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-900 max-h-56 overflow-y-auto">
+                      {activeItem.report.findings.map((f) => (
+                        <div key={f.id} className="px-3.5 py-2.5 text-xs space-y-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${categoryBadgeStyle(
+                                  f.category
+                                )}`}
+                              >
+                                {categoryLabel(f.category)}
+                              </span>
+                              {f.key}
+                            </span>
+                            <span className="text-[10.5px] text-zinc-400 font-mono">{f.source}</span>
+                          </div>
+                          <p className="text-[11px] font-mono text-zinc-500 truncate">{f.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Progress Bar */}
+              {activeItem.cleaning && (
+                <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 px-4 py-3 space-y-1.5">
+                  <div className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400">
+                    <span>{activeItem.progressStage || "Cleaning…"}</span>
+                    <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                      {activeItem.progress}%
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                    <div
+                      className="h-full bg-orange-500 rounded-full transition-all duration-200"
+                      style={{ width: `${activeItem.progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeItem.error && (
+                <p className="text-xs text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-950/30">
+                  {activeItem.error}
+                </p>
+              )}
+
+              {/* Post-Clean Verification Pill */}
+              {activeItem.result && (
+                <div className="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 text-xs">
+                  <span className="flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-300">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    Clean · {activeItem.result.afterReport.findings.length} tags · New hash
+                  </span>
+                </div>
+              )}
+
+              {/* Full-Width Thumb-Friendly Actions */}
+              <div className="flex items-center gap-2.5">
+                {cleanedItems.length > 0 ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Cleaning…</span>
+                    <button
+                      type="button"
+                      onClick={
+                        cleanedItems.length === 1
+                          ? () => triggerDownload(cleanedItems[0])
+                          : handleDownloadAll
+                      }
+                      className="flex-1 min-h-[48px] px-5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-[15px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>
+                        {cleanedItems.length === 1
+                          ? "Download"
+                          : `Download (${cleanedItems.length})`}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCleanAll}
+                      disabled={batchCleaning}
+                      className="min-h-[48px] px-4 rounded-xl bg-zinc-100 dark:bg-zinc-900 text-sm font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                    >
+                      Re-run
+                    </button>
                   </>
                 ) : (
-                  <span>
-                    {items.length === 1
-                      ? isVideoMode
-                        ? "Clean Video"
-                        : "Clean Image"
-                      : `Clean ${items.length} ${isVideoMode ? "Videos" : "Images"}`}
-                  </span>
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleCleanAll}
+                      disabled={batchCleaning || items.some((i) => i.inspecting)}
+                      className="flex-1 min-h-[48px] px-5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-[15px] font-semibold transition-all disabled:opacity-50 cursor-pointer"
+                    >
+                      {batchCleaning
+                        ? "Cleaning…"
+                        : items.length === 1
+                        ? isVideoMode
+                          ? "Clean Video"
+                          : "Clean Image"
+                        : `Clean ${items.length} Images`}
+                    </button>
+                    {batchCleaning && isVideoMode && videoOptions.mode === "reencode" && (
+                      <button
+                        type="button"
+                        onClick={() => abortControllerRef.current?.abort()}
+                        className="min-h-[48px] px-4 rounded-xl bg-zinc-100 dark:bg-zinc-900 text-sm font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </>
                 )}
-              </button>
-
-              {batchCleaning && isVideoMode && videoOptions.mode === "reencode" && (
-                <button
-                  type="button"
-                  onClick={() => abortControllerRef.current?.abort()}
-                  className="w-full flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-red-500 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </button>
-              )}
-
-              {cleanedItems.length > 0 && (
-                <button
-                  type="button"
-                  onClick={
-                    cleanedItems.length === 1
-                      ? () => triggerDownload(cleanedItems[0])
-                      : handleDownloadAll
-                  }
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 text-sm font-semibold transition-opacity cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>
-                    {cleanedItems.length === 1
-                      ? "Download"
-                      : `Download all (${cleanedItems.length})`}
-                  </span>
-                </button>
-              )}
-            </div>
-          </div>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
