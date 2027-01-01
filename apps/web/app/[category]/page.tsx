@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ToolIcon from "@/components/ToolIcon";
@@ -192,18 +192,6 @@ export default async function CategoryOrRedirectPage({ params }: PageProps) {
                 ))}
               </div>
             </section>
-
-            <div className="home-privacy-strip">
-              <div className="home-privacy-left">
-                <ShieldCheck size={18} strokeWidth={1.7} />
-                <span>
-                  <strong>100% browser-native.</strong> Every tool in {catSeo.heading} processes your files locally with zero server uploads.
-                </span>
-              </div>
-              <Link href="/privacy">
-                Privacy promise <ArrowRight size={14} />
-              </Link>
-            </div>
           </main>
           <Footer />
         </div>

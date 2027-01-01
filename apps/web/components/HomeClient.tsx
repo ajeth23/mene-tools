@@ -181,7 +181,11 @@ export default function HomeClient() {
                           <h2>{tool.name}</h2>
                           <span className="new-badge">New</span>
                         </div>
-                        <p>{tool.description}</p>
+                        <p>
+                          {isVideo
+                            ? "Strip MP4, MOV & WebM tags, C2PA boxes, and timestamps locally."
+                            : "Strip AI prompts, C2PA credentials, EXIF, and GPS from images locally."}
+                        </p>
                       </div>
                     </div>
                     <ArrowRight
@@ -242,20 +246,6 @@ export default function HomeClient() {
             </div>
           )}
         </section>
-
-        {/* Minimal Editorial Privacy Footer Strip */}
-        <div className="home-privacy-strip">
-          <div className="home-privacy-left">
-            <ShieldCheck size={18} strokeWidth={1.7} />
-            <span>
-              <strong>Private by architecture.</strong> All files are processed
-              locally inside your browser and never leave your device.
-            </span>
-          </div>
-          <Link href="/privacy">
-            Privacy promise <ArrowRight size={14} />
-          </Link>
-        </div>
       </main>
       <Footer />
     </div>

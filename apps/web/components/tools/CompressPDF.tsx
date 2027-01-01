@@ -246,12 +246,6 @@ export default function CompressPDF() {
           </div>
         </div>
       )}
-
-      {/* Security note */}
-      <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-zinc-400">
-        <Lock className="w-3 h-3 text-zinc-400" />
-        <span>Processed locally on your device with high-entropy client sandbox.</span>
-      </div>
-    </div>
+</div>
   );
 }
