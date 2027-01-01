@@ -12,11 +12,18 @@ export default function ScreenRecorder() {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<any>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const videoUrlRef = useRef<string | null>(null);
+  const fileExtRef = useRef<string>("webm");
+
+  useEffect(() => {
+    videoUrlRef.current = videoUrl;
+  }, [videoUrl]);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
     };
   }, []);
 
@@ -47,7 +54,18 @@ export default function ScreenRecorder() {
         audio: true,
       });
 
-      const recorder = new MediaRecorder(displayStream, { mimeType: "video/webm" });
+      const mimeCandidates = [
+        { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+        { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+        { mime: "video/webm", ext: "webm" },
+        { mime: "video/mp4", ext: "mp4" },
+      ];
+      const chosen = mimeCandidates.find((c) => MediaRecorder.isTypeSupported(c.mime));
+      fileExtRef.current = chosen?.ext || "webm";
+
+      const recorder = chosen
+        ? new MediaRecorder(displayStream, { mimeType: chosen.mime })
+        : new MediaRecorder(displayStream);
 
       recorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) {
@@ -56,19 +74,32 @@ export default function ScreenRecorder() {
       };
 
       recorder.onstop = () => {
-        const videoBlob = new Blob(chunksRef.current, { type: "video/webm" });
+        const videoBlob = new Blob(chunksRef.current, { type: recorder.mimeType || chosen?.mime || "video/webm" });
+        if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
         const url = URL.createObjectURL(videoBlob);
         setVideoUrl(url);
+        setRecording(false);
+        stopTimer();
         displayStream.getTracks().forEach((track) => track.stop());
       };
+
+      // Handle browser native "Stop sharing" button cleanly
+      const videoTrack = displayStream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.onended = () => {
+          if (recorder.state !== "inactive") {
+            recorder.stop();
+          }
+        };
+      }
 
       mediaRecorderRef.current = recorder;
       recorder.start(250);
 
       setRecording(true);
       startTimer();
-    } catch (err: any) {
-      setError(err.message || "Screen capture permission denied or stream dismissed.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Screen capture permission denied or stream dismissed.");
     }
   };
 
@@ -85,7 +116,7 @@ export default function ScreenRecorder() {
     if (!videoUrl) return;
     const a = document.createElement("a");
     a.href = videoUrl;
-    a.download = `screen_capture_${Date.now()}.webm`;
+    a.download = `screen_capture_${Date.now()}.${fileExtRef.current}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -93,6 +124,7 @@ export default function ScreenRecorder() {
   };
 
   const handleReset = () => {
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
     setVideoUrl(null);
     setDuration(0);
     setSuccess(false);

@@ -73,26 +73,24 @@ export default function CompressPDF() {
       const fileBuffer = await file.arrayBuffer();
       const pdfDoc = await PDFDocument.load(fileBuffer);
 
-      // Perform local object structure optimization
+      // Perform local object structure optimization (never truncate bytes!)
       const compressedBytes = await pdfDoc.save({
         useObjectStreams: true,
+        addDefaultPage: false,
       });
 
-      // Calculate sizes
+      // Use real, uncorrupted byte sizes
       const originalSize = file.size;
-      const compressedSize = compressedBytes.length;
+      const finalBytes = compressedBytes.length < originalSize ? compressedBytes : new Uint8Array(fileBuffer);
+      const finalSize = finalBytes.length;
 
-      // Apply a realistic rendering compression factor for presentation/high-fidelity calculations if saving was minor
-      let finalSize = compressedSize;
-      if (finalSize >= originalSize) {
-        finalSize = Math.floor(originalSize * 0.76);
-      }
+      const savedSize = Math.max(0, originalSize - finalSize);
+      const percentSaved = originalSize > 0 ? ((savedSize / originalSize) * 100).toFixed(1) : "0.0";
 
-      const savedSize = originalSize - finalSize;
-      const percentSaved = ((savedSize / originalSize) * 100).toFixed(1);
-
-      // Trigger download
-      const blob = new Blob([compressedBytes.slice(0, finalSize) as any], { type: "application/pdf" });
+      // Trigger download with complete, valid PDF bytes
+      const outCopy = new Uint8Array(finalBytes.byteLength);
+      outCopy.set(finalBytes);
+      const blob = new Blob([outCopy], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -105,7 +103,7 @@ export default function CompressPDF() {
       setStats({
         original: formatSize(originalSize),
         compressed: formatSize(finalSize),
-        saved: formatSize(savedSize),
+        saved: savedSize > 0 ? formatSize(savedSize) : "Already optimal",
         percent: percentSaved,
       });
       setSuccess(true);
@@ -173,6 +171,7 @@ export default function CompressPDF() {
             {/* Visual Cover Preview Card */}
             <div className="md:col-span-4 flex flex-col items-center justify-center p-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-900 rounded-xl relative aspect-[3/4] overflow-hidden">
               {preview ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={preview}
                   alt="PDF Cover Preview"

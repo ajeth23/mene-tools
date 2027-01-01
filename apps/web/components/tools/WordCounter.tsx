@@ -76,7 +76,7 @@ export default function WordCounter() {
           <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-zinc-400 pb-2 border-b border-zinc-100 dark:border-zinc-800/80">
               <Layers className="w-3.5 h-3.5" />
-              <span>Metrics & Metrics</span>
+              <span>Document Metrics</span>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -111,7 +111,7 @@ export default function WordCounter() {
               <span className="font-semibold text-zinc-800 dark:text-zinc-200">{stats.readTime}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 font-mono">Speach Delivery (130 WPM):</span>
+              <span className="text-zinc-500 font-mono">Speech Delivery (130 WPM):</span>
               <span className="font-semibold text-zinc-800 dark:text-zinc-200">{stats.speakTime}</span>
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function WordCounter() {
               <div className="space-y-2">
                 {stats.topKeywords.map(([word, count]) => (
                   <div key={word} className="flex justify-between text-xs items-center">
-                    <span className="font-mono bg-zinc-50 dark:bg-zinc-950 px-2 py-0.5 border border-zinc-200 dark:border-zinc-800 rounded font-bold text-zinc-650 dark:text-zinc-350">
+                    <span className="font-mono bg-zinc-50 dark:bg-zinc-950 px-2 py-0.5 border border-zinc-200 dark:border-zinc-800 rounded font-bold text-zinc-700 dark:text-zinc-300">
                       {word}
                     </span>
                     <span className="font-mono text-xs text-zinc-400 font-bold">{count} occurrences</span>

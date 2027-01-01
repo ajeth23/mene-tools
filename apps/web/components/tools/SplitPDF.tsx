@@ -282,6 +282,7 @@ export default function SplitPDF() {
                     >
                       {/* Preview Image */}
                       {previewSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={previewSrc}
                           alt={`Page ${i + 1}`}

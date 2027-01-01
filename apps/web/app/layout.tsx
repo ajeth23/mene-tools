@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { OG_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,24 +21,41 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+  ],
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tools.mene.app"),
-  title: "Mene Tools - Elegant Online Utilities & Developer Kit",
-  description: "The fastest, most elegant, and minimal collection of modern online tools for developers, creators, and professionals. 100% private, client-side, and secure.",
-  applicationName: "Mene Tools",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Mene Tools — Free Private Browser Utilities for PDFs, Images, Video & Code",
+    template: "%s",
+  },
+  description:
+    "25 fast, browser-native utilities for PDFs, images, video, AI metadata removal, and code. 100% private client-side execution with zero uploads.",
+  applicationName: SITE_NAME,
+  category: "technology",
   keywords: [
     "developer tools",
     "online utilities",
-    "PDF suite",
+    "free PDF tools",
     "image converter",
     "image compressor",
-    "AI summarizer",
+    "AI metadata remover",
+    "EXIF remover",
+    "C2PA remover",
+    "video metadata remover",
     "regex tester",
     "JSON formatter",
     "QR generator",
     "voice recorder",
     "audio cutter",
-    "minimalist web tools"
+    "client-side web tools",
   ],
   authors: [{ name: "Mene Ecosystem", url: "https://mene.app" }],
   creator: "Mene",
@@ -50,34 +68,35 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/mene_tools_circle.png", type: "image/png" },
-      { url: "/favicon.ico" }
+      { url: "/favicon.ico" },
     ],
     shortcut: "/mene_tools_circle.png",
     apple: "/mene_tools_circle.png",
   },
   openGraph: {
-    title: "Mene Tools - Elegant Online Utilities & Developer Kit",
-    description: "The fastest, most elegant, and minimal collection of modern online tools for developers, creators, and professionals. 100% private and client-side.",
-    url: "https://tools.mene.app",
-    siteName: "Mene Tools",
+    title: "Mene Tools — Private Everyday Browser Utilities",
+    description:
+      "Fast, browser-native utilities for PDFs, images, video, AI metadata removal, and code. 100% private and client-side.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
-        url: "/mene_tools_circle.png",
-        width: 512,
-        height: 512,
-        alt: "Mene Tools Logo",
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: "Mene Tools — Private everyday browser utilities",
       },
     ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
-    card: "summary",
-    title: "Mene Tools - Elegant Online Utilities & Developer Kit",
-    description: "Fast, minimal, and fully private utilities on Mene Tools. Direct browser-only compute.",
-    images: ["/mene_tools_circle.png"],
+    card: "summary_large_image",
+    title: "Mene Tools — Private Everyday Browser Utilities",
+    description:
+      "25 free, private browser-native utilities for PDFs, images, video, AI metadata removal, and code. Zero uploads.",
+    images: [OG_IMAGE_URL],
   },
-
   robots: {
     index: true,
     follow: true,
@@ -120,8 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100 transition-colors duration-200">
-
+      <body className="bg-white text-zinc-950 dark:bg-[#0a0a0b] dark:text-zinc-50 font-sans antialiased selection:bg-orange-500/20 transition-colors duration-200">
         <a className="skip-link" href="#main-content">Skip to content</a>
         <div className="workspace-shell">{children}</div>
       </body>

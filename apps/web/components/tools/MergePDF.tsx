@@ -189,10 +189,11 @@ export default function MergePDF() {
                   {/* Visual first-page preview */}
                   {item.preview ? (
                     <div className="w-10 h-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded shadow-sm overflow-hidden shrink-0 flex items-center justify-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={item.preview} alt="First page preview" className="w-full h-full object-contain" />
                     </div>
                   ) : (
-                    <div className="w-10 h-12 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 rounded shadow-sm shrink-0 flex flex-col items-center justify-center text-zinc-300 dark:text-zinc-700">
+                    <div className="w-10 h-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded shadow-sm shrink-0 flex flex-col items-center justify-center text-zinc-300 dark:text-zinc-700">
                       <FileText className="w-5 h-5 shrink-0" />
                     </div>
                   )}

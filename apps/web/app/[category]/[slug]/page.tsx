@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { TOOLS_LIST, findToolByCategoryAndSlug, getToolPath } from "@/lib/tools-config";
+import { buildToolJsonLd, OG_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/seo";
 import ToolPageClient from "../ToolPageClient";
 
 interface PageProps {
@@ -15,8 +16,8 @@ export async function generateStaticParams() {
 
   TOOLS_LIST.forEach((tool) => {
     const categoryLower = tool.category.toLowerCase();
-    
-    // Support the clean canonical short slug
+
+    // Canonical short slug
     let shortSlug = tool.slug;
     if (categoryLower === "pdf") {
       if (tool.slug === "merge-pdf") shortSlug = "merge";
@@ -25,26 +26,30 @@ export async function generateStaticParams() {
       else if (tool.slug === "pdf-to-image") shortSlug = "to-image";
       else if (tool.slug === "image-to-pdf") shortSlug = "image-to-pdf";
     } else if (categoryLower === "images") {
-      if (tool.slug === "image-compressor") shortSlug = "compressor";
+      if (tool.slug === "image-metadata-remover") shortSlug = "metadata-remover";
+      else if (tool.slug === "image-compressor") shortSlug = "compressor";
       else if (tool.slug === "image-converter") shortSlug = "converter";
       else if (tool.slug === "svg-optimizer") shortSlug = "svg-optimizer";
     }
 
-    // Push canonical slug
     paramsList.push({
       category: categoryLower,
       slug: shortSlug,
     });
 
-    // Also push alias if image-to-pdf
     if (tool.slug === "image-to-pdf") {
       paramsList.push({
         category: categoryLower,
         slug: "from-image",
       });
     }
+    if (tool.slug === "video-metadata-remover") {
+      paramsList.push(
+        { category: categoryLower, slug: "metadata-remover" },
+        { category: categoryLower, slug: "ai-metadata-remover" }
+      );
+    }
 
-    // Also push original slug as fallback/alias to avoid 404s
     if (shortSlug !== tool.slug) {
       paramsList.push({
         category: categoryLower,
@@ -62,34 +67,69 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!tool) {
     return {
-      title: "Tool Not Found - Mene Tools",
+      title: `Tool Not Found — ${SITE_NAME}`,
     };
   }
 
-  const title = `${tool.seoTitle || tool.name}`;
-  const description = `${tool.seoDesc || tool.description} Instant, 100% private, client-side execution. No files uploaded.`;
+  const title = tool.seoTitle || `${tool.name} | ${SITE_NAME}`;
+  const rawDesc = tool.seoDesc || tool.description;
+  // Keep meta description crisp (<= 160 chars) so search engines don't truncate mid-sentence
+  const description =
+    rawDesc.length > 158
+      ? `${rawDesc.slice(0, 155).trimEnd()}…`
+      : rawDesc.length < 115
+      ? `${rawDesc} 100% private, client-side in your browser.`
+      : rawDesc;
 
   const canonicalPath = getToolPath(tool.category, tool.slug);
-  const canonicalUrl = `https://tools.mene.app${canonicalPath}`;
+  const currentPath = `/${resolvedParams.category.toLowerCase()}/${resolvedParams.slug.toLowerCase()}`;
+  const isAlias = currentPath !== canonicalPath;
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+
+  const keywords = Array.from(
+    new Set([
+      tool.name,
+      `${tool.name} online`,
+      `free ${tool.name.toLowerCase()}`,
+      `${tool.category.toLowerCase()} tools`,
+      "client-side",
+      "private browser tool",
+      "no upload",
+      ...(tool.keywords || []),
+    ])
+  );
 
   return {
     title,
     description,
+    keywords,
     openGraph: {
       title,
       description,
       type: "website",
       url: canonicalUrl,
-      siteName: "Mene Tools",
+      siteName: SITE_NAME,
+      images: [
+        {
+          url: OG_IMAGE_URL,
+          width: 1200,
+          height: 630,
+          alt: `${tool.name} — ${SITE_NAME}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [OG_IMAGE_URL],
     },
     alternates: {
       canonical: canonicalUrl,
-    }
+    },
+    robots: isAlias
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
   };
 }
 
@@ -101,33 +141,9 @@ export default async function ToolSubPage({ params }: PageProps) {
     notFound();
   }
 
-  // Calculate realistic review count based on popularity
-  let ratingCount = 150;
-  if (tool.usageCount.includes("K")) {
-    ratingCount = Math.floor(parseFloat(tool.usageCount.replace("K", "")) * 10);
-  } else {
-    ratingCount = Math.floor(parseFloat(tool.usageCount) * 0.1) || 150;
-  }
-
-  // Generate Google Rich Snippet JSON-LD
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": tool.seoTitle || tool.name,
-    "description": tool.seoDesc || tool.description,
-    "operatingSystem": "All",
-    "applicationCategory": "DeveloperApplication",
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "ratingCount": ratingCount.toString(),
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD",
-    },
-  };
+  const canonicalPath = getToolPath(tool.category, tool.slug);
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+  const jsonLd = buildToolJsonLd(tool, canonicalUrl);
 
   return (
     <>
@@ -135,7 +151,6 @@ export default async function ToolSubPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Pass the actual database/config-registered slug to the client component so it can render the correct tool */}
       <ToolPageClient slug={tool.slug} />
     </>
   );

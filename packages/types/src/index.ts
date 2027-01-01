@@ -13,6 +13,8 @@ export interface ToolMetadata {
   seoDesc: string;
   iconName: string;
   usageCount: string;
+  isNew?: boolean;
+  keywords?: string[];
   benefits: string[];
   howItWorks: string[];
   faqs: FAQItem[];

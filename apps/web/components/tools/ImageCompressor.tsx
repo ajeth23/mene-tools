@@ -1,18 +1,21 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { ImageDown, Upload, CheckCircle, RefreshCw, Lock, Sliders, ArrowDown, Download, Check } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Upload, RefreshCw, Lock, Sliders, Download, Check } from "lucide-react";
 import FeedbackWidget from "@/components/FeedbackWidget";
+
+type OutputFormat = "auto" | "webp" | "jpeg" | "png";
 
 export default function ImageCompressor() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string>("");
   const [compressedPreview, setCompressedPreview] = useState<string>("");
+  const [outputFormat, setOutputFormat] = useState<OutputFormat>("auto");
   const [quality, setQuality] = useState<number>(80);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  const [stats, setStats] = useState<{ original: string; compressed: string; percent: string } | null>(null);
+  const [stats, setStats] = useState<{ original: string; compressed: string; percent: number; resolvedType: string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const formatSize = (bytes: number) => {
@@ -44,83 +47,108 @@ export default function ImageCompressor() {
     reader.readAsDataURL(f);
   };
 
-  // Run in-memory compression in background
-  const runCompression = (qVal: number) => {
-    if (!file || !preview) return;
-    setLoading(true);
+  // Run in-memory compression while preserving alpha transparency for PNG/WebP
+  const runCompression = useCallback(
+    (qVal: number) => {
+      if (!file || !preview) return;
+      setLoading(true);
+      setError("");
 
-    try {
       const img = new Image();
-      img.onload = () => {
-        const canvas = canvasRef.current;
-        if (!canvas) {
-          setLoading(false);
-          return;
-        }
-
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          setLoading(false);
-          return;
-        }
-
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
-
-        // Convert to target compressed type
-        const targetType = file.type === "image/png" ? "image/jpeg" : file.type;
-        const compressedDataUrl = canvas.toDataURL(targetType, qVal / 100);
-
-        // Calculate size
-        const header = `data:${targetType};base64,`;
-        const stringLength = compressedDataUrl.length - header.length;
-        const sizeInBytes = Math.floor(stringLength * 0.75);
-        const percentSaved = (((file.size - sizeInBytes) / file.size) * 100).toFixed(1);
-
-        setCompressedPreview(compressedDataUrl);
-        setStats({
-          original: formatSize(file.size),
-          compressed: formatSize(sizeInBytes),
-          percent: parseFloat(percentSaved) > 0 ? percentSaved : "0.0",
-        });
+      img.onerror = () => {
+        setError("Failed to decode image for compression.");
         setLoading(false);
       };
-      img.src = preview;
-    } catch (err) {
-      console.error(err);
-      setError("Failed to process preview compression.");
-      setLoading(false);
-    }
-  };
+      img.onload = () => {
+        try {
+          const canvas = canvasRef.current;
+          if (!canvas) {
+            setLoading(false);
+            return;
+          }
 
-  // Auto-compress when file loads or quality changes
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            setLoading(false);
+            return;
+          }
+
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // For Auto mode: compress PNG to WebP to preserve alpha transparency & achieve high compression
+          let targetType = file.type;
+          if (outputFormat === "webp") targetType = "image/webp";
+          else if (outputFormat === "jpeg") targetType = "image/jpeg";
+          else if (outputFormat === "png") targetType = "image/png";
+          else if (file.type === "image/png" || file.type === "image/gif") targetType = "image/webp";
+          else if (file.type !== "image/jpeg" && file.type !== "image/webp") targetType = "image/jpeg";
+
+          // Only fill white background for JPEG (which lacks alpha channel)
+          if (targetType === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          ctx.drawImage(img, 0, 0);
+
+          const compressedDataUrl = canvas.toDataURL(
+            targetType,
+            targetType === "image/png" ? undefined : qVal / 100
+          );
+
+          const commaIdx = compressedDataUrl.indexOf(",");
+          const base64Body = commaIdx >= 0 ? compressedDataUrl.slice(commaIdx + 1) : compressedDataUrl;
+          const padding = base64Body.endsWith("==") ? 2 : base64Body.endsWith("=") ? 1 : 0;
+          const sizeInBytes = Math.max(0, Math.floor((base64Body.length * 3) / 4) - padding);
+          const percentSaved = file.size > 0 ? ((file.size - sizeInBytes) / file.size) * 100 : 0;
+
+          setCompressedPreview(compressedDataUrl);
+          setStats({
+            original: formatSize(file.size),
+            compressed: formatSize(sizeInBytes),
+            percent: Number(percentSaved.toFixed(1)),
+            resolvedType: targetType,
+          });
+        } catch {
+          setError("Failed to process preview compression.");
+        } finally {
+          setLoading(false);
+        }
+      };
+      img.src = preview;
+    },
+    [file, preview, outputFormat]
+  );
+
+  // Auto-compress when file, format, or quality changes
   useEffect(() => {
     if (file && preview) {
       const timer = setTimeout(() => {
         runCompression(quality);
-      }, 150); // small debounce to keep dragging smooth
+      }, 150);
       return () => clearTimeout(timer);
     }
-  }, [preview, quality, file]);
+  }, [preview, quality, file, runCompression]);
 
   const handleDownload = () => {
     if (!compressedPreview || !file) return;
     setSuccess(false);
 
     try {
-      const fileExt = file.type === "image/png" ? "jpg" : file.name.split(".").pop();
+      const resolved = stats?.resolvedType || "image/jpeg";
+      const fileExt =
+        resolved === "image/webp" ? "webp" : resolved === "image/png" ? "png" : "jpg";
+      const base = file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
       const a = document.createElement("a");
       a.href = compressedPreview;
-      a.download = `compressed_${file.name.substring(0, file.name.lastIndexOf(".")) || file.name}.${fileExt}`;
+      a.download = `compressed_${base}.${fileExt}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setSuccess(true);
-    } catch (err) {
+    } catch {
       setError("Download failed. Please try again.");
     }
   };
@@ -144,7 +172,7 @@ export default function ImageCompressor() {
                 Upload Target Image
               </h3>
               <p className="text-xs text-zinc-400 mt-1">
-                Optimizes JPEGs, PNGs, and WebPs. Stay completely secure on your machine.
+                Optimizes JPEGs, PNGs (preserving transparency), and WebPs locally on your machine.
               </p>
             </div>
           </div>
@@ -155,6 +183,7 @@ export default function ImageCompressor() {
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={preview} alt="Mini preview" className="w-full h-full object-cover" />
               </div>
               <div>
@@ -173,6 +202,7 @@ export default function ImageCompressor() {
                 setCompressedPreview("");
                 setSuccess(false);
                 setStats(null);
+                setError("");
               }}
               className="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 underline focus:outline-none cursor-pointer"
             >
@@ -184,28 +214,36 @@ export default function ImageCompressor() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
             {/* Original Preview */}
             <div className="space-y-2">
-              <div className="flex justify-between items-center text-xs font-sans font-medium text-zinc-450 dark:text-zinc-550">
+              <div className="flex justify-between items-center text-xs font-sans font-medium text-zinc-500 dark:text-zinc-400">
                 <span>Original Image</span>
                 <span>{stats?.original || `${(file.size / 1024).toFixed(1)} KB`}</span>
               </div>
-              <div className="aspect-video bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl overflow-hidden flex items-center justify-center p-2">
+              <div className="aspect-video bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex items-center justify-center p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={preview} alt="Original comparison" className="max-h-full object-contain shadow-sm rounded" />
               </div>
             </div>
 
             {/* Compressed Preview */}
             <div className="space-y-2">
-              <div className="flex justify-between items-center text-xs font-sans font-medium text-amber-500">
+              <div className="flex justify-between items-center text-xs font-sans font-medium text-amber-600 dark:text-amber-400">
                 <span>Compressed Preview</span>
-                <span>{stats ? `${stats.compressed} (-${stats.percent}%)` : "Rendering..."}</span>
+                <span>
+                  {stats
+                    ? stats.percent > 0
+                      ? `${stats.compressed} (-${stats.percent}%)`
+                      : `${stats.compressed} (lower quality to shrink)`
+                    : "Rendering..."}
+                </span>
               </div>
-              <div className="aspect-video bg-zinc-50 dark:bg-zinc-950 border border-amber-100 dark:border-amber-950/20 rounded-xl overflow-hidden flex items-center justify-center p-2 relative">
+              <div className="aspect-video bg-zinc-50 dark:bg-zinc-950 border border-amber-200/70 dark:border-amber-950/40 rounded-xl overflow-hidden flex items-center justify-center p-2 relative">
                 {loading ? (
                   <div className="flex flex-col items-center gap-2 text-zinc-400">
                     <RefreshCw className="w-5 h-5 animate-spin" />
                     <span className="text-xs font-mono uppercase">Optimizing quality...</span>
                   </div>
                 ) : compressedPreview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={compressedPreview} alt="Compressed preview" className="max-h-full object-contain shadow-sm rounded" />
                 ) : (
                   <div className="w-5 h-5 border-2 border-amber-500 border-t-transparent animate-spin rounded-full" />
@@ -216,12 +254,33 @@ export default function ImageCompressor() {
 
           {/* Parameters Controls */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-zinc-450 dark:text-zinc-550">
-              <Sliders className="w-3.5 h-3.5 text-amber-500" />
-              <span>Compression Parameters</span>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-zinc-500 dark:text-zinc-400">
+                <Sliders className="w-3.5 h-3.5 text-amber-500" />
+                <span>Compression Parameters</span>
+              </div>
+              <div className="flex gap-1.5">
+                {(["auto", "webp", "jpeg", "png"] as const).map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => {
+                      setOutputFormat(fmt);
+                      setSuccess(false);
+                    }}
+                    className={`px-2.5 py-1 rounded-md border text-[11px] font-mono uppercase transition-all cursor-pointer ${
+                      outputFormat === fmt
+                        ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-transparent"
+                        : "bg-zinc-50 dark:bg-zinc-950 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800"
+                    }`}
+                  >
+                    {fmt === "auto" ? "Auto" : fmt}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="p-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-900 rounded-xl space-y-3">
+            <div className="p-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-3">
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-zinc-500">Target quality level:</span>
                 <span className="text-zinc-900 dark:text-zinc-100 font-semibold">{quality}%</span>
@@ -237,7 +296,7 @@ export default function ImageCompressor() {
                 }}
                 className="w-full accent-amber-600 h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer"
               />
-              <div className="flex justify-between text-xs text-zinc-450 dark:text-zinc-550 font-mono">
+              <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400 font-mono">
                 <span>Smallest File (Higher Compression)</span>
                 <span>Highest Quality (Original Detail)</span>
               </div>

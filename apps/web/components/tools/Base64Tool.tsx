@@ -1,38 +1,58 @@
 "use client";
 
 import { useState } from "react";
-import { Binary, Copy, Check, RefreshCw, Lock } from "lucide-react";
+import { Binary, AlertCircle } from "lucide-react";
+
+function utf8ToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(base64: string): string {
+  const normalized = base64.trim().replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+}
 
 export default function Base64Tool() {
   const [inputText, setInputText] = useState("");
   const [outputText, setOutputText] = useState("");
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState<"input" | "output" | "">("");
 
   const handleEncode = (text: string) => {
     setInputText(text);
+    setError("");
     if (!text) {
       setOutputText("");
       return;
     }
     try {
-      const encoded = btoa(unescape(encodeURIComponent(text)));
-      setOutputText(encoded);
-    } catch (e) {
-      setOutputText("Encoding error occurred.");
+      setOutputText(utf8ToBase64(text));
+    } catch {
+      setError("Encoding error occurred.");
     }
   };
 
   const handleDecode = (base64: string) => {
     setOutputText(base64);
-    if (!base64) {
+    setError("");
+    if (!base64.trim()) {
       setInputText("");
       return;
     }
     try {
-      const decoded = decodeURIComponent(escape(atob(base64.trim())));
-      setInputText(decoded);
-    } catch (e) {
-      setInputText("Invalid Base64 string payload detected.");
+      setInputText(base64ToUtf8(base64));
+    } catch {
+      setError("Invalid Base64 string payload detected. Check characters or padding.");
     }
   };
 
@@ -107,15 +127,23 @@ export default function Base64Tool() {
         </div>
       </div>
 
+      {error && (
+        <div className="flex items-center gap-2 px-4 py-3 border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-950/20 rounded-xl text-xs text-red-600 dark:text-red-400">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       <div className="flex justify-between items-center bg-zinc-50 dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-900 p-4 rounded-xl text-xs text-zinc-500 dark:text-zinc-400 font-mono">
         <div className="flex items-center gap-2">
           <Binary className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>Bi-directional live translations. Changes compile on keypress.</span>
+          <span>Bi-directional live UTF-8 translations (RFC 4648 + URL-safe decode).</span>
         </div>
         <button
           onClick={() => {
             setInputText("");
             setOutputText("");
+            setError("");
           }}
           className="text-[11px] text-red-500 hover:underline cursor-pointer"
         >

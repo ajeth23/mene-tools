@@ -1,100 +1,110 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { OG_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: `Privacy Policy — ${SITE_NAME}`,
+  description:
+    "Mene Tools runs 100% locally inside your browser. Zero file uploads, no accounts, no tracking cookies, and no third-party data transmissions.",
+  alternates: {
+    canonical: `${SITE_URL}/privacy`,
+  },
+  openGraph: {
+    title: `Privacy Policy — ${SITE_NAME}`,
+    description:
+      "Your files never leave your device. Learn how Mene Tools executes 100% locally in your browser.",
+    url: `${SITE_URL}/privacy`,
+    siteName: SITE_NAME,
+    type: "website",
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+};
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-50 flex flex-col justify-between font-sans selection:bg-zinc-900/10 dark:selection:bg-white/10 relative overflow-hidden">
-      {/* Premium background decorative blur */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+    <div className="min-h-screen flex flex-col">
+      <Header />
 
-      <div>
-        <Header />
+      <main id="main-content" tabIndex={-1} className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-20 flex-1">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors mb-8"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>All tools</span>
+        </Link>
 
-        <main id="main-content" tabIndex={-1} className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          {/* Back Button */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-sans font-bold tracking-wider text-zinc-400 hover:text-[#0052FF] dark:hover:text-zinc-200 transition-colors group mb-8 uppercase cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back to Workspace</span>
-          </Link>
+        <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-8 mb-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 text-xs font-medium text-amber-700 dark:text-amber-300">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>100% In-Browser Processing</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-zinc-950 dark:text-white">
+            Privacy policy
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Last updated: January 1, 2027 • Your files never leave your device.
+          </p>
+        </div>
 
-          {/* Heading */}
-          <div className="space-y-4 border-b border-zinc-200/60 dark:border-zinc-900 pb-8 mb-10">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-200/50 dark:border-emerald-950/20 bg-emerald-50/30 dark:bg-emerald-950/10 text-xs font-sans tracking-wider text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>100% In-Browser Execution Sandbox</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight leading-none text-zinc-900 dark:text-white">
-              Privacy policy
-            </h1>
-            <p className="text-xs font-sans text-zinc-400">
-              Last Updated: July 21, 2026 • Your data never leaves your device.
+        <div className="space-y-10">
+          <section className="border-l-2 border-amber-500 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              1. Local In-Browser Processing Guarantee
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Mene Tools is built as a strictly client-side utility suite.{" "}
+              <strong className="text-zinc-900 dark:text-zinc-200 font-semibold">
+                We do not collect, transmit, upload, or store any files, documents, images, videos, or text inputs you process.
+              </strong>{" "}
+              All metadata stripping, PDF manipulation, media conversion, and developer operations run locally inside your browser memory and clear when you close the tab.
             </p>
-          </div>
+          </section>
 
-          {/* Structured Document (Modern Stripe-Doc styling) */}
-          <div className="space-y-12">
-            <section className="border-l-2 border-amber-400 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                1. Local In-Browser Processing Guarantee
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                Mene Tools is designed from the ground up as a client-side execution utility suite.
-                **We do not collect, transmit, upload, or store any files, documents, text inputs, or images that you process on our website.**
-                All parsing, merging, splitting, converting, and compressing operations occur locally inside your browser thread.
-                Once you close the browser tab, all session caches are immediately cleared.
-              </p>
-            </section>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              2. No Accounts or Server Databases
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              We do not require accounts and do not operate backend storage databases for user files. Because nothing is uploaded, there is no server-side copy of your work.
+            </p>
+          </section>
 
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                2. No Database Tracking
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                We do not operate backend databases or user accounts for storage.
-                We do not track file uploads, because no files are ever sent to our servers.
-              </p>
-            </section>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              3. Zero Third-Party Data Transmissions
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Utilities execute within your local browser sandbox without sending your documents, media files, or text payloads to external APIs or cloud analytics pipelines.
+            </p>
+          </section>
 
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                3. Zero Third-Party API Transmissions
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                All utilities execute strictly within your local browser sandbox. We do not transmit your documents,
-                media files, or text data to any external APIs, servers, or cloud analytics services.
-              </p>
-            </section>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              4. Local Preferences Storage
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              We use browser <code className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-900 rounded text-xs font-mono">localStorage</code> solely to remember your theme choice, saved tools, and recent shortcuts on your device. No tracking cookies or ad pixels are used.
+            </p>
+          </section>
 
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                4. Cookies & Analytics
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                We use lightweight client-side storage (<code className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-900 rounded font-sans text-xs">localStorage</code>)
-                to remember your local settings (such as dark mode preferences and favorited tool shortcuts).
-                We do not collect analytics cookies or tracking pixels.
-              </p>
-            </section>
-
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                5. Contact Information
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                If you have any questions about this client-side privacy standard, please contact us at:{" "}
-                <a href="mailto:contact@mene.app" className="text-[#0052FF] dark:text-[#38bdf8] hover:underline font-bold">
-                  contact@mene.app
-                </a>
-              </p>
-            </section>
-          </div>
-        </main>
-      </div>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              5. Contact
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Questions about privacy? Reach us at{" "}
+              <a href="mailto:contact@mene.app" className="text-amber-600 dark:text-amber-400 hover:underline font-medium">
+                contact@mene.app
+              </a>
+              .
+            </p>
+          </section>
+        </div>
+      </main>
 
       <Footer />
     </div>

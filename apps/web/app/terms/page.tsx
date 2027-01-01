@@ -1,94 +1,102 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, CheckCircle } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { OG_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: `Terms of Service — ${SITE_NAME}`,
+  description:
+    "Simple terms of service for Mene Tools — free, client-side browser utilities for PDFs, images, video, AI metadata removal, and developer workflows.",
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
+  openGraph: {
+    title: `Terms of Service — ${SITE_NAME}`,
+    description:
+      "Terms of service for Mene Tools free client-side browser utilities.",
+    url: `${SITE_URL}/terms`,
+    siteName: SITE_NAME,
+    type: "website",
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+};
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-50 flex flex-col justify-between font-sans selection:bg-zinc-900/10 dark:selection:bg-white/10 relative overflow-hidden">
-      {/* Premium background decorative blur */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+    <div className="min-h-screen flex flex-col">
+      <Header />
 
-      <div>
-        <Header />
+      <main id="main-content" tabIndex={-1} className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-20 flex-1">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors mb-8"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>All tools</span>
+        </Link>
 
-        <main id="main-content" tabIndex={-1} className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          {/* Back Button */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-sans font-bold tracking-wider text-zinc-400 hover:text-[#0052FF] dark:hover:text-zinc-200 transition-colors group mb-8 uppercase cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back to Workspace</span>
-          </Link>
+        <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-8 mb-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            <CheckCircle className="w-3.5 h-3.5 text-amber-500" />
+            <span>Free Browser-Native Utilities</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-zinc-950 dark:text-white">
+            Terms of service
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Last updated: January 1, 2027 • Free client-side web utilities.
+          </p>
+        </div>
 
-          {/* Heading */}
-          <div className="space-y-4 border-b border-zinc-200/60 dark:border-zinc-900 pb-8 mb-10">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-indigo-200/50 dark:border-indigo-950/20 bg-indigo-50/30 dark:bg-indigo-950/10 text-xs font-sans tracking-wider text-indigo-600 dark:text-indigo-400 uppercase font-bold">
-              <CheckCircle className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Free Browser-Native Utility Engine</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight leading-none text-zinc-900 dark:text-white">
-              Terms of service
-            </h1>
-            <p className="text-xs font-sans text-zinc-400">
-              Last Updated: July 21, 2026 • Free Open Utility Tools
+        <div className="space-y-10">
+          <section className="border-l-2 border-amber-500 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              1. Agreement to Terms
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              By using Mene Tools (tools.mene.app), you agree to these Terms of Service. If you do not agree, please discontinue use of the site.
             </p>
-          </div>
+          </section>
 
-          {/* Structured Document (Modern Stripe-Doc styling) */}
-          <div className="space-y-12">
-            <section className="border-l-2 border-amber-400 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                1. Agreement to Terms
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                By accessing and using Mene Tools (available at tools.mene.app), you agree to be bound by these simple Terms of Service.
-                If you do not agree, please do not use the utilities.
-              </p>
-            </section>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              2. Free Client-Side Utilities
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              All PDF, image, video, metadata, and developer utilities are provided free of charge and execute locally in your browser. Outputs are provided as-is; please inspect and verify downloaded files before critical use.
+            </p>
+          </section>
 
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                2. Free Client-Side Service
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                All PDF and image manipulation tools are offered 100% free of charge and execute entirely client-side on your device.
-                We provide no warranty on the accuracy, suitability, or quality of converted assets.
-                Users are responsible for verifying their downloaded files.
-              </p>
-            </section>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              3. Responsible Use
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              You are responsible for ensuring you have the legal rights to process, convert, or strip metadata from any files you load into the browser utilities.
+            </p>
+          </section>
 
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                3. Prohibited Abuse
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                You may not automate requests to our AI API gateway.
-                We reserve the right to block access or restrict daily quotas for any client IP address showing abnormal usage signatures.
-              </p>
-            </section>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              4. Disclaimer of Liability
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Mene Tools and its contributors are not liable for any direct or indirect damages, data loss, or business interruptions arising from use of these client-side utilities.
+            </p>
+          </section>
 
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                4. Disclaimer of Liability
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                Mene Tools and its authors are not liable for any direct or indirect damages, data losses, or business interruptions arising from the use of, or inability to use, our client-side software applications.
-              </p>
-            </section>
-
-            <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 space-y-3">
-              <h2 className="text-sm font-sans font-bold text-zinc-800 dark:text-zinc-200 tracking-normal">
-                5. Revisions
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                We may revise these terms at any time. Your continued use of the website signifies your acceptance of the updated terms.
-              </p>
-            </section>
-          </div>
-        </main>
-      </div>
+          <section className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-5 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              5. Updates
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              We may revise these terms periodically. Continued use of Mene Tools indicates acceptance of any updated terms.
+            </p>
+          </section>
+        </div>
+      </main>
 
       <Footer />
     </div>

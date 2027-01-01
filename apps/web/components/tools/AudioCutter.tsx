@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Scissors, Upload, FileAudio, CheckCircle, RefreshCw, Lock, Play, Pause, Download } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Scissors, Upload, FileAudio, CheckCircle, RefreshCw, Lock } from "lucide-react";
 
 export default function AudioCutter() {
   const [file, setFile] = useState<File | null>(null);
@@ -15,6 +15,20 @@ export default function AudioCutter() {
 
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioBufferRef = useRef<AudioBuffer | null>(null);
+  const trimmedUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    trimmedUrlRef.current = trimmedUrl;
+  }, [trimmedUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (trimmedUrlRef.current) URL.revokeObjectURL(trimmedUrlRef.current);
+      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
+        audioContextRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.[0]) return;
@@ -27,13 +41,17 @@ export default function AudioCutter() {
     setFile(f);
     setError("");
     setSuccess(false);
+    if (trimmedUrl) URL.revokeObjectURL(trimmedUrl);
     setTrimmedUrl(null);
     setLoading(true);
 
     try {
       const arrBuffer = await f.arrayBuffer();
+      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
+        audioContextRef.current.close().catch(() => {});
+      }
       // Initialize browser AudioContext securely
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioCtx();
       audioContextRef.current = ctx;
 
@@ -54,12 +72,13 @@ export default function AudioCutter() {
   // Convert audio buffer into a standard WAV blob completely locally in the client
   const bufferToWav = (buffer: AudioBuffer): Blob => {
     const numOfChan = buffer.numberOfChannels;
-    const length = buffer.length * 2 + 44;
+    const dataLength = buffer.length * numOfChan * 2;
+    const length = dataLength + 44;
     const bufferArr = new ArrayBuffer(length);
     const view = new DataView(bufferArr);
-    const channels = [];
-    let i;
-    let sample;
+    const channels: Float32Array[] = [];
+    let i: number;
+    let sample: number;
     let offset = 0;
     let pos = 0;
 
@@ -86,13 +105,13 @@ export default function AudioCutter() {
     setUint16(numOfChan * 2); // block align
     setUint16(16); // bits per sample
     setUint32(0x61746164); // "data" chunk
-    setUint32(length - pos - 4); // chunk length
+    setUint32(dataLength); // data chunk length
 
     for (i = 0; i < numOfChan; i++) {
       channels.push(buffer.getChannelData(i));
     }
 
-    while (pos < length) {
+    while (offset < buffer.length && pos < length) {
       for (i = 0; i < numOfChan; i++) {
         sample = Math.max(-1, Math.min(1, channels[i][offset]));
         sample = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
@@ -140,6 +159,7 @@ export default function AudioCutter() {
       }
 
       const wavBlob = bufferToWav(trimmedBuffer);
+      if (trimmedUrl) URL.revokeObjectURL(trimmedUrl);
       const url = URL.createObjectURL(wavBlob);
       setTrimmedUrl(url);
 
@@ -205,6 +225,7 @@ export default function AudioCutter() {
             </div>
             <button
               onClick={() => {
+                if (trimmedUrl) URL.revokeObjectURL(trimmedUrl);
                 setFile(null);
                 setTrimmedUrl(null);
                 setSuccess(false);
@@ -260,7 +281,7 @@ export default function AudioCutter() {
             </div>
 
             {trimmedUrl && (
-              <div className="p-4 border border-zinc-150 dark:border-zinc-850 bg-zinc-50 dark:bg-zinc-950/20 rounded-xl space-y-3">
+              <div className="p-4 border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/20 rounded-xl space-y-3">
                 <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Clipped Audio Preview</p>
                 <audio src={trimmedUrl} controls className="w-full h-10 outline-none" />
               </div>

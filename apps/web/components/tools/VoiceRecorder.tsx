@@ -13,12 +13,19 @@ export default function VoiceRecorder() {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<any>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const fileExtRef = useRef<string>("webm");
 
-  // Clean timers on unmount
+  useEffect(() => {
+    audioUrlRef.current = audioUrl;
+  }, [audioUrl]);
+
+  // Clean timers & object URLs on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
     };
   }, []);
 
@@ -45,7 +52,18 @@ export default function VoiceRecorder() {
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+      const mimeCandidates = [
+        { mime: "audio/webm;codecs=opus", ext: "webm" },
+        { mime: "audio/webm", ext: "webm" },
+        { mime: "audio/mp4", ext: "m4a" },
+        { mime: "audio/ogg", ext: "ogg" },
+      ];
+      const chosen = mimeCandidates.find((c) => MediaRecorder.isTypeSupported(c.mime));
+      fileExtRef.current = chosen?.ext || "webm";
+
+      const recorder = chosen
+        ? new MediaRecorder(stream, { mimeType: chosen.mime })
+        : new MediaRecorder(stream);
 
       recorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) {
@@ -54,7 +72,8 @@ export default function VoiceRecorder() {
       };
 
       recorder.onstop = () => {
-        const audioBlob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const audioBlob = new Blob(chunksRef.current, { type: recorder.mimeType || chosen?.mime || "audio/webm" });
+        if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
         const url = URL.createObjectURL(audioBlob);
         setAudioUrl(url);
         stream.getTracks().forEach((track) => track.stop());
@@ -102,7 +121,7 @@ export default function VoiceRecorder() {
     if (!audioUrl) return;
     const a = document.createElement("a");
     a.href = audioUrl;
-    a.download = `voice_recording_${Date.now()}.webm`;
+    a.download = `voice_recording_${Date.now()}.${fileExtRef.current}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -110,6 +129,7 @@ export default function VoiceRecorder() {
   };
 
   const handleReset = () => {
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
     setDuration(0);
     setSuccess(false);

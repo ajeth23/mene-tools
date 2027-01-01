@@ -4,19 +4,7 @@ import { useState } from "react";
 import { Eye, Edit3, Copy, Check, FileText } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 
-export default function MarkdownPreviewer() {
-  const [markdown, setMarkdown] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    if (!markdown) return;
-    navigator.clipboard.writeText(markdown);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const loadSample = () => {
-    const sample = `# Premium Markdown Sandbox
+const SAMPLE_MARKDOWN = `# Premium Markdown Sandbox
 
 This is a dynamic markdown compiler powered by **Mene Tools**.
 
@@ -39,12 +27,21 @@ interface Config {
 
 > "Craft is the absence of noise, executed with immaculate detail." - Linear Manifesto
 `;
-    setMarkdown(sample);
+
+export default function MarkdownPreviewer() {
+  const [markdown, setMarkdown] = useState(SAMPLE_MARKDOWN);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (!markdown) return;
+    navigator.clipboard.writeText(markdown);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!markdown) {
-    loadSample();
-  }
+  const loadSample = () => {
+    setMarkdown(SAMPLE_MARKDOWN);
+  };
 
   return (
     <div className="space-y-6 font-sans">
@@ -73,7 +70,7 @@ interface Config {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[460px]">
         {/* Editor Pane */}
         <div className="flex flex-col border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl overflow-hidden shadow-sm">
-          <div className="px-4 py-2 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-55/40 dark:bg-zinc-950/20 flex items-center gap-2">
+          <div className="px-4 py-2 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/20 flex items-center gap-2">
             <Edit3 className="w-3.5 h-3.5 text-zinc-400" />
             <span className="text-xs font-mono font-semibold text-zinc-500">RAW MARKDOWN WRITER</span>
           </div>
@@ -87,7 +84,7 @@ interface Config {
 
         {/* Compiled visual layout */}
         <div className="flex flex-col border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl overflow-hidden shadow-sm">
-          <div className="px-4 py-2 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-55/40 dark:bg-zinc-950/20 flex items-center gap-2">
+          <div className="px-4 py-2 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/20 flex items-center gap-2">
             <Eye className="w-3.5 h-3.5 text-zinc-400" />
             <span className="text-xs font-mono font-semibold text-zinc-500">HTML5 RENDER SHEET</span>
           </div>

@@ -15,23 +15,23 @@ export default function FeedbackWidget({ toolName = "Utility Tool" }: FeedbackWi
 
   if (voted) {
     return (
-      <div className="flex flex-col space-y-1.5 pt-3 mt-3 border-t border-zinc-100 dark:border-zinc-800/60 animate-[fadeIn_0.3s_ease-out]">
-        <div className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 font-mono">
+      <div className="flex flex-col space-y-1.5 pt-3 mt-3 border-t border-zinc-200/70 dark:border-zinc-800/80">
+        <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
           <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
           <span>
             {voted === "like"
-              ? "Thank you for your feedback! We're glad this tool helped."
-              : "Feedback recorded. Help us fix it:"}
+              ? "Thank you for your feedback."
+              : "Feedback noted. Help us improve:"}
           </span>
         </div>
         {voted === "dislike" && (
-          <div className="flex flex-wrap items-center gap-x-2 text-[9px] font-mono font-bold text-zinc-450 dark:text-zinc-550">
-            <a href={mailtoBug} className="text-[#0052FF] dark:text-[#38bdf8] hover:underline">
-              REPORT A BUG
+          <div className="flex flex-wrap items-center gap-x-3 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <a href={mailtoBug} className="text-amber-600 dark:text-amber-400 hover:underline">
+              Report a bug
             </a>
             <span>•</span>
-            <a href={mailtoFeature} className="text-[#0052FF] dark:text-[#38bdf8] hover:underline">
-              SUGGEST A FEATURE
+            <a href={mailtoFeature} className="text-amber-600 dark:text-amber-400 hover:underline">
+              Suggest a feature
             </a>
           </div>
         )}
@@ -40,21 +40,23 @@ export default function FeedbackWidget({ toolName = "Utility Tool" }: FeedbackWi
   }
 
   return (
-    <div className="flex items-center gap-3 pt-3 mt-3 border-t border-zinc-100 dark:border-zinc-800/60 animate-[fadeIn_0.3s_ease-out]">
-      <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">
+    <div className="flex items-center gap-3 pt-3 mt-3 border-t border-zinc-200/70 dark:border-zinc-800/80">
+      <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
         Was this helpful?
       </span>
       <div className="flex items-center gap-1.5">
         <button
+          type="button"
           onClick={() => setVoted("like")}
-          className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-md text-[10px] font-bold text-zinc-600 dark:text-zinc-350 hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50/10 dark:hover:bg-emerald-950/10 transition-all cursor-pointer focus:outline-none"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-amber-500/60 hover:text-amber-600 dark:hover:text-amber-400 transition-all cursor-pointer"
         >
           <ThumbsUp className="w-3 h-3" />
           <span>Yes</span>
         </button>
         <button
+          type="button"
           onClick={() => setVoted("dislike")}
-          className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-md text-[10px] font-bold text-zinc-600 dark:text-zinc-350 hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/10 dark:hover:bg-rose-950/10 transition-all cursor-pointer focus:outline-none"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all cursor-pointer"
         >
           <ThumbsDown className="w-3 h-3" />
           <span>No</span>

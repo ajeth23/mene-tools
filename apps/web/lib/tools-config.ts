@@ -13,6 +13,8 @@ export interface ToolMetadata {
   seoDesc: string;
   iconName: string;
   usageCount: string;
+  isNew?: boolean;
+  keywords?: string[];
   benefits: string[];
   howItWorks: string[];
   faqs: FAQItem[];
@@ -188,6 +190,61 @@ export const TOOLS_LIST: ToolMetadata[] = [
 
   // --- Images ---
   {
+    id: "image-metadata-remover",
+    name: "Image Metadata Remover",
+    slug: "image-metadata-remover",
+    category: "Images",
+    isNew: true,
+    keywords: [
+      "image metadata remover",
+      "remove exif online",
+      "ai image metadata remover",
+      "strip png metadata",
+      "remove c2pa from image",
+      "comfyui prompt remover",
+      "stable diffusion metadata cleaner",
+      "midjourney metadata remover",
+      "xmp iptc remover",
+      "gps photo remover",
+      "jpg png webp cleaner",
+      "exif stripper"
+    ],
+    description: "Strip AI generation prompts, C2PA Content Credentials, EXIF, GPS, XMP, and IPTC metadata from JPG, PNG, WebP, and GIF images locally.",
+    seoTitle: "Free Image Metadata Remover Online — Strip AI Prompts, EXIF, GPS & C2PA | Mene Tools",
+    seoDesc: "Remove EXIF, GPS, XMP, IPTC, C2PA Content Credentials, and AI prompt chunks from JPG, PNG & WebP images 100% locally in your browser.",
+    iconName: "ShieldCheck",
+    usageCount: "64.2K",
+    benefits: [
+      "100% local in-browser processing: photos never leave your device",
+      "Detects & removes ComfyUI/Stable Diffusion PNG chunks, C2PA/JUMBF manifests, EXIF, GPS, XMP, and IPTC",
+      "Choose Deep Rebuild (fresh pixel buffer + optional ±1 LSB normalization) or Lossless Binary Strip with SHA-256 verification"
+    ],
+    howItWorks: [
+      "Drop one or multiple images (JPG, PNG, WebP, GIF, BMP, AVIF) onto the workspace.",
+      "Inspect the live binary audit showing AI prompt tags, C2PA manifests, EXIF camera/GPS data, and XMP packets.",
+      "Pick Deep Rebuild or Lossless Strip, click Clean, verify 0 remaining tags, and download your clean images."
+    ],
+    faqs: [
+      {
+        question: "Are my images uploaded to any server?",
+        answer: "No. All binary metadata parsing, lossless chunk stripping, and canvas pixel rebuilding happen strictly inside your browser memory. Zero files are uploaded."
+      },
+      {
+        question: "Which AI and privacy tags does Image Metadata Remover strip?",
+        answer: "It detects and removes PNG AI prompt/workflow chunks (tEXt, iTXt, zTXt, caBX C2PA, eXIf, tIME), JPEG APP1–APP15 segments (EXIF, GPS, XMP DigitalSourceType, APP11 C2PA/JUMBF, IPTC/Photoshop), JPEG COM comments, WebP EXIF/XMP chunks, and hidden trailing bytes."
+      },
+      {
+        question: "Should I use Deep Rebuild or Lossless Strip?",
+        answer: "Deep Rebuild decodes pixels onto a fresh canvas and writes a brand-new container with optional imperceptible ±1 LSB normalization so zero original container data survives. Lossless Strip preserves bit-exact pixels while removing metadata chunks directly."
+      },
+      {
+        question: "Can I clean multiple images at once?",
+        answer: "Yes. Drop a batch of images to inspect each file's detected metadata, clean them all in one click, and verify 0 remaining tags before downloading."
+      }
+    ],
+    relatedSlugs: ["video-metadata-remover", "image-compressor", "image-converter"]
+  },
+  {
     id: "image-compressor",
     name: "Image Compressor",
     slug: "image-compressor",
@@ -217,7 +274,7 @@ export const TOOLS_LIST: ToolMetadata[] = [
         answer: "Since compression runs locally via browser canvas rendering, it is near-instant, occurring in under 100ms."
       }
     ],
-    relatedSlugs: ["image-converter", "background-remover", "svg-optimizer"]
+    relatedSlugs: ["image-metadata-remover", "image-converter", "background-remover"]
   },
   {
     id: "image-converter",
@@ -328,14 +385,14 @@ export const TOOLS_LIST: ToolMetadata[] = [
     iconName: "Code2",
     usageCount: "410.8K",
     benefits: [
-      "Detects syntax syntax errors immediately with precise line highlighting",
+      "Detects syntax errors immediately with precise line highlighting",
       "Supports 2-space, 4-space, or tabbed alignment layout preferences",
       "Minifies complex arrays for raw API request configuration"
     ],
     howItWorks: [
       "Paste your raw, unformatted JSON text block into the editor panel.",
       "See live validation status. If broken, it highlights the exact error line.",
-      "Click Format to beatify, or Minify to compact your JSON instantly."
+      "Click Format to beautify, or Minify to compact your JSON instantly."
     ],
     faqs: [
       {
@@ -509,7 +566,7 @@ export const TOOLS_LIST: ToolMetadata[] = [
         answer: "It dictates how much of the QR pattern can be damaged or covered (up to 30% on High) while remaining fully readable by scanners."
       }
     ],
-    relatedSlugs: ["password-generator", "color-palette-generator", "markdown-preview"]
+    relatedSlugs: ["password-generator", "markdown-preview", "uuid-generator"]
   },
   {
     id: "password-generator",
@@ -541,7 +598,7 @@ export const TOOLS_LIST: ToolMetadata[] = [
         answer: "Entropy measures the randomness of your password in bits. Passwords with over 80 bits of entropy are practically impossible to crack using modern supercomputers."
       }
     ],
-    relatedSlugs: ["qr-generator", "uuid-generator", "color-palette-generator"]
+    relatedSlugs: ["qr-generator", "uuid-generator", "word-counter"]
   },
   {
     id: "markdown-preview",
@@ -641,6 +698,60 @@ export const TOOLS_LIST: ToolMetadata[] = [
   },
 
   // --- Media ---
+  {
+    id: "video-metadata-remover",
+    name: "Video Metadata Remover",
+    slug: "video-metadata-remover",
+    category: "Media",
+    isNew: true,
+    keywords: [
+      "video metadata remover",
+      "mp4 metadata stripper",
+      "mov metadata cleaner",
+      "remove c2pa from video",
+      "ai video metadata remover",
+      "sora video metadata cleaner",
+      "remove quicktime gps tags",
+      "webm metadata remover",
+      "strip mp4 timestamps",
+      "udta meta remover",
+      "client-side video cleaner"
+    ],
+    description: "Strip AI & C2PA uuid boxes, QuickTime/iTunes tags, GPS, encoder strings, and creation timestamps from MP4, MOV, WebM, and MKV videos locally.",
+    seoTitle: "Free Video Metadata Remover Online — Strip MP4, MOV, C2PA & AI Tags | Mene Tools",
+    seoDesc: "Remove MP4, MOV & WebM video metadata, C2PA Content Credentials, QuickTime device/GPS tags, and creation timestamps 100% locally in your browser.",
+    iconName: "FileVideo",
+    usageCount: "42.8K",
+    benefits: [
+      "100% local in-browser processing: large video files never upload to a server",
+      "Fast Lossless Strip for MP4/MOV removes udta, meta, XMP & C2PA uuid boxes and patches stco/co64 offsets safely",
+      "Deep Local Re-encode rebuilds frames and audio cleanly for MP4, MOV, WebM, and MKV with post-clean SHA-256 verification"
+    ],
+    howItWorks: [
+      "Drop your MP4, MOV, M4V, WebM, or MKV video file onto the local workspace.",
+      "Inspect the live container audit showing C2PA uuid boxes, QuickTime/iTunes tags, encoder strings, and header timestamps.",
+      "Choose Fast Lossless Strip (instant, zero quality loss) or Deep Re-encode, click Clean, verify 0 remaining tags, and download."
+    ],
+    faqs: [
+      {
+        question: "Are my video files uploaded to a server?",
+        answer: "No. All MP4/MOV binary atom scrubbing and local video re-encoding happen strictly inside your browser memory. Nothing is sent over the network."
+      },
+      {
+        question: "What metadata does Video Metadata Remover strip from MP4 and MOV files?",
+        answer: "It removes udta (user data), meta, QuickTime/iTunes ilst and keys atoms (device make/model, GPS coordinates, software/encoder strings like Sora/FFmpeg/Lavf), XMP and C2PA/JUMBF uuid boxes, and zeroes creation/modification timestamps in mvhd, tkhd, and mdhd headers."
+      },
+      {
+        question: "Does Fast Lossless Strip corrupt video playback?",
+        answer: "No. For standard MP4/MOV files, it recalculates every 32-bit stco and 64-bit co64 chunk offset after removing metadata boxes before mdat; for fragmented MP4s, it zero-fills metadata boxes in-place as free atoms so offsets never break."
+      },
+      {
+        question: "When should I use Deep Re-encode instead of Fast Strip?",
+        answer: "Use Deep Re-encode for WebM/MKV containers or whenever you want to rebuild every video frame and audio stream from scratch into a brand-new container with optional subtle per-frame normalization."
+      }
+    ],
+    relatedSlugs: ["image-metadata-remover", "video-to-gif", "screen-recorder"]
+  },
   {
     id: "voice-recorder",
     name: "Voice Recorder",
@@ -760,14 +871,14 @@ export const TOOLS_LIST: ToolMetadata[] = [
     faqs: [
       {
         question: "Why does it limit frame extraction counts?",
-        answer: "Extrating hundreds of high-res image buffers can crash tab memory. We limit extraction to 12 frames to ensure smooth, safe operations."
+        answer: "Extracting hundreds of high-res image buffers can crash tab memory. We limit extraction to 12 frames to ensure smooth, safe operations."
       },
       {
         question: "Can I download individual frames?",
         answer: "Yes, clicking on any extracted segment instantly triggers download of that specific high-res PNG frame."
       }
     ],
-    relatedSlugs: ["voice-recorder", "screen-recorder", "audio-cutter"]
+    relatedSlugs: ["video-metadata-remover", "screen-recorder", "audio-cutter"]
   }
 ];
 
@@ -781,9 +892,12 @@ export function getToolPath(category: string, slug: string): string {
     else if (s === "pdf-to-image") s = "to-image";
     else if (s === "image-to-pdf") s = "image-to-pdf";
   } else if (cat === "images") {
-    if (s === "image-compressor") s = "compressor";
+    if (s === "image-metadata-remover") s = "metadata-remover";
+    else if (s === "image-compressor") s = "compressor";
     else if (s === "image-converter") s = "converter";
     else if (s === "svg-optimizer") s = "svg-optimizer";
+  } else if (cat === "media") {
+    if (s === "video-metadata-remover") s = "video-metadata-remover";
   }
   return `/${cat}/${s}`;
 }
@@ -818,10 +932,12 @@ export function findToolByCategoryAndSlug(categoryParam: string, slugParam: stri
     if (cleanCategory === "pdf" && cleanSlug === "to-image" && t.slug === "pdf-to-image") return true;
     if (cleanCategory === "pdf" && (cleanSlug === "image-to-pdf" || cleanSlug === "from-image" || cleanSlug === "to-pdf") && t.slug === "image-to-pdf") return true;
 
+    if (cleanCategory === "images" && (cleanSlug === "metadata-remover" || cleanSlug === "image-metadata-remover" || cleanSlug === "exif-remover") && t.slug === "image-metadata-remover") return true;
     if (cleanCategory === "images" && cleanSlug === "compressor" && t.slug === "image-compressor") return true;
     if (cleanCategory === "images" && cleanSlug === "converter" && t.slug === "image-converter") return true;
     if (cleanCategory === "images" && cleanSlug === "svg-optimizer" && t.slug === "svg-optimizer") return true;
     if (cleanCategory === "images" && (cleanSlug === "image-to-pdf" || cleanSlug === "to-pdf") && t.slug === "image-to-pdf") return true;
+    if (cleanCategory === "media" && (cleanSlug === "video-metadata-remover" || cleanSlug === "metadata-remover" || cleanSlug === "ai-metadata-remover") && t.slug === "video-metadata-remover") return true;
 
     return false;
   });

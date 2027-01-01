@@ -470,6 +470,7 @@ export default function PDFToImage() {
                   >
                     {/* Render Thumbnail Image */}
                     {previewSrc ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={previewSrc}
                         alt={p.label}
@@ -568,10 +569,11 @@ export default function PDFToImage() {
                   <span className="text-xs font-mono text-zinc-500">Rendering page layout...</span>
                 </div>
               ) : lightboxUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={lightboxUrl}
                   alt={`Page ${lightboxIndex + 1}`}
-                  className="max-h-[60vh] object-contain shadow-md rounded border border-zinc-250 dark:border-zinc-850"
+                  className="max-h-[60vh] object-contain shadow-md rounded border border-zinc-200 dark:border-zinc-800"
                 />
               ) : null}
             </div>

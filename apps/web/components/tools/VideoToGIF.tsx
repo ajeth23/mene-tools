@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Film, Upload, FileVideo, CheckCircle, RefreshCw, Lock, Sliders, Image as ImageIcon } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Film, Upload, FileVideo, CheckCircle, RefreshCw, Lock, Image as ImageIcon } from "lucide-react";
 
 interface ExtractedFrame {
   id: string;
@@ -20,6 +20,17 @@ export default function VideoToGIF() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoUrlRef = useRef<string>("");
+
+  useEffect(() => {
+    videoUrlRef.current = videoUrl;
+  }, [videoUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
+    };
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.[0]) return;
@@ -29,6 +40,7 @@ export default function VideoToGIF() {
       return;
     }
 
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
     setFile(f);
     setError("");
     setSuccess(false);
@@ -49,6 +61,27 @@ export default function VideoToGIF() {
     setFrames([]);
 
     try {
+      // Wait for metadata if video is not yet ready
+      if (video.readyState < 1 || !Number.isFinite(video.duration) || video.duration <= 0) {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error("Video metadata did not load in time.")), 8000);
+          const onLoaded = () => {
+            clearTimeout(timeout);
+            video.removeEventListener("loadeddata", onLoaded);
+            video.removeEventListener("error", onErr);
+            resolve();
+          };
+          const onErr = () => {
+            clearTimeout(timeout);
+            video.removeEventListener("loadeddata", onLoaded);
+            video.removeEventListener("error", onErr);
+            reject(new Error("Could not decode this video format in the browser."));
+          };
+          video.addEventListener("loadeddata", onLoaded);
+          video.addEventListener("error", onErr);
+        });
+      }
+
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Could not initialize canvas context.");
 
@@ -59,21 +92,40 @@ export default function VideoToGIF() {
       canvas.height = h;
 
       const duration = video.duration;
+      if (!Number.isFinite(duration) || duration <= 0) {
+        throw new Error("Video duration could not be determined.");
+      }
+
+      video.pause();
       const interval = 1 / fps;
       const extractedList: ExtractedFrame[] = [];
 
-      // Seek frames sequentially
+      // Seek frames sequentially without deadlocking when target time equals currentTime
       for (let time = 0; time < duration; time += interval) {
-        if (extractedList.length >= 12) break; // Limit to first 12 frames to prevent browser memory leaks
-        video.currentTime = time;
+        if (extractedList.length >= 12) break;
+        const clampedTime = Math.min(time, Math.max(0, duration - 0.05));
 
-        await new Promise<void>((resolve) => {
-          const seeked = () => {
-            video.removeEventListener("seeked", seeked);
-            resolve();
-          };
-          video.addEventListener("seeked", seeked);
-        });
+        if (Math.abs(video.currentTime - clampedTime) > 0.01) {
+          await new Promise<void>((resolve, reject) => {
+            const timeout = setTimeout(() => {
+              video.removeEventListener("seeked", onSeeked);
+              resolve();
+            }, 3000);
+            const onSeeked = () => {
+              clearTimeout(timeout);
+              video.removeEventListener("seeked", onSeeked);
+              resolve();
+            };
+            video.addEventListener("seeked", onSeeked);
+            try {
+              video.currentTime = clampedTime;
+            } catch (err) {
+              clearTimeout(timeout);
+              video.removeEventListener("seeked", onSeeked);
+              reject(err);
+            }
+          });
+        }
 
         // Draw seeked frame on canvas
         ctx.drawImage(video, 0, 0, w, h);
@@ -82,14 +134,18 @@ export default function VideoToGIF() {
         extractedList.push({
           id: Math.random().toString(36).substring(2, 9),
           url: dataUrl,
-          time: `${time.toFixed(1)}s`,
+          time: `${clampedTime.toFixed(1)}s`,
         });
+      }
+
+      if (extractedList.length === 0) {
+        throw new Error("No frames could be extracted from this video.");
       }
 
       setFrames(extractedList);
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || "Failed to seek and capture video frames.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to seek and capture video frames.");
     } finally {
       setLoading(false);
     }
@@ -144,6 +200,7 @@ export default function VideoToGIF() {
             </div>
             <button
               onClick={() => {
+                if (videoUrl) URL.revokeObjectURL(videoUrl);
                 setFile(null);
                 setVideoUrl("");
                 setFrames([]);
@@ -239,7 +296,8 @@ export default function VideoToGIF() {
                     className="border border-zinc-150 dark:border-zinc-850 rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-950 p-1.5 cursor-pointer hover:border-amber-500 transition-colors group relative"
                   >
                     <div className="aspect-video w-full rounded-lg overflow-hidden bg-black relative">
-                      <img src={item.url} alt={`Frame ${index}`} className="w-full h-full object-cover" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.url} alt={`Frame ${index + 1}`} className="w-full h-full object-cover" />
                       <span className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/60 backdrop-blur rounded text-xs font-mono font-bold text-white uppercase">
                         {item.time}
                       </span>
