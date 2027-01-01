@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "next build",
+    "build": "next build && node -e \"const fs = require('fs'); const path = require('path'); const mediaDir = path.join('out', '_next', 'static', 'media'); if (fs.existsSync(mediaDir)) { for (const f of fs.readdirSync(mediaDir)) { if (/^ort-wasm.*\\.wasm$/.test(f)) fs.rmSync(path.join(mediaDir, f), { force: true }); } }\"",
     "start": "next start",
     "lint": "eslint .",
     "clean": "next clean"
