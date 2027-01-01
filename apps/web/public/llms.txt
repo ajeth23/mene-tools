@@ -42,6 +42,7 @@ Beautify, inspect, and generate developer payloads locally.
 - **Markdown Previewer**: `/productivity/markdown-preview` - Live interactive markdown compiler with live typography preview.
 - **Word Counter**: `/productivity/word-counter` - Real-time word, character, sentence, and paragraph density metrics.
 - **Diff Checker**: `/productivity/diff-checker` - Side-by-side git-style difference comparing engine for texts or codes.
+- **Video Transcriber (New)**: `/media/video-transcriber` - Transcribe MP4, MOV, WebM, MP3, and WAV files into timestamped text, SRT, and VTT subtitles 100% locally using Whisper WebGPU/WASM.
 - **Video Metadata Remover (New)**: `/media/video-metadata-remover` - Inspect and strip MP4, MOV, WebM, and MKV container metadata, C2PA uuid boxes, QuickTime device/GPS tags, and timestamps 100% locally.
 - **Voice Recorder**: `/media/voice-recorder` - Record and download high-quality audio segments locally.
 - **Screen Recorder**: `/media/screen-recorder` - Record displays or individual tabs straight from browser canvas streams.

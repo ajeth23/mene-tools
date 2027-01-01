@@ -22,6 +22,7 @@ import {
   Video,
   Film,
   FileText,
+  Captions,
   Sparkles,
   Cpu,
 } from "lucide-react";
@@ -50,6 +51,7 @@ const icons = {
   Video,
   Film,
   FileText,
+  Captions,
   Sparkles,
 };
 

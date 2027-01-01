@@ -22,8 +22,14 @@ const nextConfig: NextConfig = {
   output: 'export',
   transpilePackages: ['motion', '@mene/ui', '@mene/types'],
   webpack: (config, {dev}) => {
-    // Optional DISABLE_HMR flag for local development environment configuration.
+    // Prevent bundling Node-only native addons used by @huggingface/transformers in browser builds
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      sharp$: false,
+      'onnxruntime-node$': false,
+    };
 
+    // Optional DISABLE_HMR flag for local development environment configuration.
     if (dev && process.env.DISABLE_HMR === 'true') {
       config.watchOptions = {
         ignored: /.*/,

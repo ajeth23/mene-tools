@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "25 fast, browser-native utilities for PDFs, images, video, AI metadata removal, and code. 100% private client-side execution with zero uploads.",
+    "26 fast, browser-native utilities for PDFs, images, video transcription, AI metadata removal, and code. 100% private client-side execution with zero uploads.",
   applicationName: SITE_NAME,
   category: "technology",
   keywords: [
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Mene Tools — Private Everyday Browser Utilities",
     description:
-      "25 free, private browser-native utilities for PDFs, images, video, AI metadata removal, and code. Zero uploads.",
+      "26 free, private browser-native utilities for PDFs, images, video transcription, AI metadata removal, and code. Zero uploads.",
     images: [OG_IMAGE_URL],
   },
   robots: {

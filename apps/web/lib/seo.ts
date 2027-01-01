@@ -99,16 +99,17 @@ export const CATEGORY_SEO: Record<string, CategorySeoInfo> = {
     slug: "media",
     label: "Media",
     heading: "Media & video tools",
-    seoTitle: "Free Private Video & Audio Tools — Video Metadata Remover, Recorder & Cutter | Mene Tools",
+    seoTitle: "Free Private Video & Audio Tools — Transcriber, Metadata Remover & Recorder | Mene Tools",
     seoDesc:
-      "Strip MP4, MOV & WebM video metadata, C2PA uuid boxes, QuickTime GPS tags & timestamps locally, plus record voice/screen, trim audio, and extract video frames.",
+      "Transcribe video & audio to text/SRT locally with Whisper, strip MP4/MOV/WebM metadata & C2PA boxes, record voice/screen, trim audio, and extract frames.",
     intro:
-      "Clean embedded AI, C2PA, and container metadata from videos, record audio or screens, trim tracks, and extract video frames 100% locally.",
+      "Transcribe videos locally with Whisper, clean embedded AI & container metadata, record audio or screens, trim tracks, and extract video frames 100% locally.",
     keywords: [
+      "local video transcriber",
+      "whisper speech to text browser",
       "video metadata remover",
       "MP4 metadata stripper",
       "remove C2PA from video",
-      "QuickTime GPS tag remover",
       "browser voice recorder",
       "screen recorder no watermark",
       "audio cutter WAV",

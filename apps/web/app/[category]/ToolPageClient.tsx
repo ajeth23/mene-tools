@@ -46,6 +46,7 @@ const PasswordGenerator = dynamic(() => import("@/components/tools/PasswordGener
 const MarkdownPreviewer = dynamic(() => import("@/components/tools/MarkdownPreviewer"), { ssr: false, loading: LoadingTool });
 const WordCounter = dynamic(() => import("@/components/tools/WordCounter"), { ssr: false, loading: LoadingTool });
 const DiffChecker = dynamic(() => import("@/components/tools/DiffChecker"), { ssr: false, loading: LoadingTool });
+const VideoTranscriber = dynamic(() => import("@/components/tools/VideoTranscriber"), { ssr: false, loading: LoadingTool });
 const VideoMetadataRemover = dynamic(() => import("@/components/tools/VideoMetadataRemover"), { ssr: false, loading: LoadingTool });
 const VoiceRecorder = dynamic(() => import("@/components/tools/VoiceRecorder"), { ssr: false, loading: LoadingTool });
 const ScreenRecorder = dynamic(() => import("@/components/tools/ScreenRecorder"), { ssr: false, loading: LoadingTool });
@@ -168,6 +169,8 @@ export default function ToolPageClient({ slug }: ToolPageClientProps) {
         return <WordCounter />;
       case "diff-checker":
         return <DiffChecker />;
+      case "video-transcriber":
+        return <VideoTranscriber />;
       case "video-metadata-remover":
         return <VideoMetadataRemover />;
       case "voice-recorder":

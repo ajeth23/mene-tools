@@ -699,6 +699,59 @@ export const TOOLS_LIST: ToolMetadata[] = [
 
   // --- Media ---
   {
+    id: "video-transcriber",
+    name: "Video Transcriber",
+    slug: "video-transcriber",
+    category: "Media",
+    isNew: true,
+    keywords: [
+      "video transcriber",
+      "audio transcriber",
+      "speech to text local",
+      "whisper browser",
+      "video to text offline",
+      "generate srt subtitles",
+      "vtt subtitle generator",
+      "mp4 to text free",
+      "local ai transcription",
+      "no upload transcription"
+    ],
+    description: "Transcribe MP4, MOV, WebM, MP3, and WAV files into timestamped text, SRT, and VTT subtitles 100% locally using Whisper in your browser.",
+    seoTitle: "Free Local Video & Audio Transcriber — Whisper Speech to Text & SRT | Mene Tools",
+    seoDesc: "Transcribe video and audio to text, SRT, and VTT subtitles 100% locally in your browser using Whisper WebGPU/WASM. Zero uploads and free.",
+    iconName: "Captions",
+    usageCount: "51.4K",
+    benefits: [
+      "100% private: audio is extracted and transcribed locally with Whisper WebGPU/WASM",
+      "Supports 90+ languages with Fast (Tiny), Balanced (Base), and Accurate (Small) models",
+      "Clickable timestamps synced to playback plus one-click TXT, SRT, and WebVTT export"
+    ],
+    howItWorks: [
+      "Drop a video (MP4, MOV, WebM) or audio file (MP3, WAV, M4A) onto the workspace.",
+      "Pick your model size (Fast, Balanced, or Accurate), language, and task.",
+      "Click Transcribe Locally, click any timestamp to jump in playback, and export TXT, SRT, or VTT."
+    ],
+    faqs: [
+      {
+        question: "Are my video or audio files uploaded to a server?",
+        answer: "No. Audio is decoded in your browser and transcribed locally inside a Web Worker using open-source Whisper ONNX models via WebGPU or WASM. Your files never leave your device."
+      },
+      {
+        question: "Why does the first transcription take a moment to start?",
+        answer: "The first time you choose a model (Tiny ~40 MB, Base ~75 MB, or Small ~250 MB), your browser downloads the open-source Whisper weights once and caches them locally. Subsequent runs load from cache and work offline."
+      },
+      {
+        question: "Can I export subtitles for YouTube or video editors?",
+        answer: "Yes. Every transcription includes segment timestamps that you can copy or download directly as .srt, .vtt, or plain .txt files."
+      },
+      {
+        question: "Which video length works best in the browser?",
+        answer: "Clips up to 15–30 minutes transcribe smoothly on most laptops and desktops. Using Chrome or Edge with WebGPU enabled provides the fastest speeds."
+      }
+    ],
+    relatedSlugs: ["video-metadata-remover", "audio-cutter", "voice-recorder"]
+  },
+  {
     id: "video-metadata-remover",
     name: "Video Metadata Remover",
     slug: "video-metadata-remover",
