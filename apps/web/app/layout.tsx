@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "28 fast, browser-native utilities for PDFs, images, video & audio transcription, video-to-MP3 conversion, AI metadata removal, and code. 100% private client-side execution with zero uploads.",
+    "29 fast, browser-native utilities for PDFs, images, video & audio transcription, audio compression, video-to-MP3 conversion, AI metadata removal, and code. 100% private client-side execution with zero uploads.",
   applicationName: SITE_NAME,
   category: "technology",
   keywords: [
@@ -54,6 +54,7 @@ export const metadata: Metadata = {
     "audio transcriber",
     "video to audio",
     "video to mp3",
+    "audio compressor",
     "regex tester",
     "JSON formatter",
     "QR generator",
@@ -98,7 +99,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Mene Tools — Private Everyday Browser Utilities",
     description:
-      "28 free, private browser-native utilities for PDFs, images, video & audio transcription, video-to-MP3, AI metadata removal, and code. Zero uploads.",
+      "29 free, private browser-native utilities for PDFs, images, video & audio transcription, audio compression, AI metadata removal, and code. Zero uploads.",
     images: [OG_IMAGE_URL],
   },
   robots: {

@@ -811,47 +811,98 @@ export const TOOLS_LIST: ToolMetadata[] = [
     keywords: [
       "video to audio converter",
       "video to mp3 local",
-      "extract audio from mp4",
+      "extract compressed audio from mp4",
       "mp4 to mp3 browser",
       "mov to wav offline",
       "video to wav converter",
       "no upload mp4 to mp3",
       "client-side audio extractor"
     ],
-    description: "Extract audio tracks from MP4, MOV, and WebM videos into MP3 or lossless WAV 100% locally in your browser with custom bitrate and sample rate.",
-    seoTitle: "Free Local Video to Audio Converter — Extract MP3 & WAV from MP4/MOV | Mene Tools",
-    seoDesc: "Convert MP4, MOV & WebM videos to MP3 (128–320 kbps) or lossless WAV locally in your browser. Zero uploads, instant download, works on desktop and mobile.",
+    description: "Extract compressed MP3 (32–320 kbps) or lossless WAV audio from MP4, MOV, and WebM videos 100% locally — up to 90%+ smaller than video.",
+    seoTitle: "Free Local Video to Audio Converter — Extract Compact MP3 & WAV | Mene Tools",
+    seoDesc: "Extract compressed MP3 (32–320 kbps) or lossless WAV from MP4, MOV & WebM videos locally in your browser. Cut file size up to 95% with zero uploads.",
     iconName: "FileAudio",
     usageCount: "46.7K",
     benefits: [
-      "100% client-side: extract audio directly from video files without uploading a single byte",
-      "Export crisp MP3 (128, 192, or 320 kbps) or uncompressed 16-bit PCM WAV",
-      "Optional sample rate (44.1 / 48 / 16 kHz) and mono downmix controls with instant playback preview"
+      "100% client-side: extract and compress audio from video without uploading a single byte",
+      "Compact MP3 (64 kbps, ~0.5 MB/min), Standard MP3 (128 kbps), or uncompressed Lossless WAV",
+      "Live size estimate before converting plus Before → After savings badge and instant audio preview"
     ],
     howItWorks: [
       "Select or drop an MP4, MOV, M4V, WebM, or MKV video file.",
-      "Pick MP3 or WAV (and optionally adjust bitrate, sample rate, or mono in Options).",
-      "Tap Extract Audio, preview the result in the built-in player, and download or send it straight to Audio Transcriber."
+      "Pick Compact MP3 (smallest), Standard MP3, or Lossless WAV — or fine-tune bitrate (32–320 kbps), sample rate, and mono in Options.",
+      "Tap Extract, compare the size reduction in the preview card, and download instantly."
     ],
     faqs: [
+      {
+        question: "How small is the extracted audio compared to the video?",
+        answer: "With Compact MP3 (64 kbps mono), audio takes roughly 0.5 MB per minute—often 85–95% smaller than an HD MP4 video. You can go as low as 32 kbps (~0.25 MB/min) in Options for long voice recordings."
+      },
       {
         question: "Does Video to Audio upload my video to a server?",
         answer: "No. Your browser decodes the video's audio track locally with the Web Audio API and encodes MP3 or WAV right on your device."
       },
       {
-        question: "Should I choose MP3 or WAV?",
-        answer: "Choose MP3 (192 or 320 kbps) for small, shareable audio files and podcasts. Choose WAV for lossless, uncompressed editing audio or maximum fidelity."
-      },
-      {
-        question: "Does this require downloading any AI model?",
-        answer: "No. Video to Audio uses built-in browser audio decoding and a lightweight local MP3/WAV encoder—it works instantly with zero model downloads."
+        question: "Should I choose Compact MP3, Standard MP3, or Lossless WAV?",
+        answer: "Choose Compact MP3 (64 kbps) for voice, lectures, podcasts, and tiny shareable files; Standard MP3 (128 kbps stereo) for music; or Lossless WAV for uncompressed editing."
       },
       {
         question: "Why did a video fail to extract?",
         answer: "Make sure the video has an audio track and uses a browser-playable audio codec such as AAC (MP4/MOV) or Opus/Vorbis (WebM). Exotic codecs like AC-3/DTS may not be decodable in some browsers."
       }
     ],
-    relatedSlugs: ["audio-transcriber", "video-transcriber", "audio-cutter"]
+    relatedSlugs: ["audio-compressor", "audio-transcriber", "video-transcriber"]
+  },
+  {
+    id: "audio-compressor",
+    name: "Audio Compressor",
+    slug: "audio-compressor",
+    category: "Media",
+    isNew: true,
+    keywords: [
+      "audio compressor online",
+      "compress mp3 locally",
+      "reduce wav file size",
+      "compress voice memo m4a",
+      "shrink audio file browser",
+      "mp3 bitrate reducer",
+      "compress audio 90 percent",
+      "offline audio compressor"
+    ],
+    description: "Shrink MP3, WAV, M4A, OGG, and FLAC audio files by up to 90%+ locally in your browser with Ultra (32 kbps), Compact (64 kbps), and Balanced presets.",
+    seoTitle: "Free Local Audio Compressor — Reduce MP3, WAV & M4A File Size | Mene Tools",
+    seoDesc: "Compress MP3, WAV, M4A, OGG & FLAC audio files up to 95% smaller 100% locally in your browser. Pick 32–192 kbps MP3 with mono & sample rate controls.",
+    iconName: "Minimize2",
+    usageCount: "37.4K",
+    benefits: [
+      "Shrink large WAV, FLAC, M4A, and high-bitrate MP3 files up to 95% smaller locally",
+      "Ultra Small (32 kbps), Compact (64 kbps), and Balanced (96 kbps) presets with custom bitrate & mono controls",
+      "Live size estimate before compressing, exact Before → After savings badge, and instant playback check"
+    ],
+    howItWorks: [
+      "Drop an MP3, WAV, M4A, OGG, or FLAC audio file onto the workspace.",
+      "Choose Ultra Small (32 kbps), Compact (64 kbps), or Balanced (96 kbps)—or tune bitrate, sample rate, and mono in Options.",
+      "Tap Compress, verify the audio quality in the built-in player, and download your smaller MP3."
+    ],
+    faqs: [
+      {
+        question: "How much smaller can my audio file get?",
+        answer: "Uncompressed WAV and FLAC files typically shrink by 90–97% using Compact (64 kbps) or Ultra Small (32 kbps) MP3. High-bitrate 320 kbps MP3s typically shrink by 70–90%."
+      },
+      {
+        question: "Are my audio files uploaded to a server?",
+        answer: "Never. Decoding, resampling, and MP3 compression run 100% locally inside your browser—ideal for private voice memos, interviews, and drafts."
+      },
+      {
+        question: "Which preset is best for voice vs music?",
+        answer: "For speech, lectures, and voice notes, Ultra Small (32 kbps mono) or Compact (64 kbps mono) keeps voices clear at tiny file sizes. For music, use Balanced (96 kbps stereo) or 128 kbps in Options."
+      },
+      {
+        question: "Why did an already-small file not shrink much?",
+        answer: "If an audio file is already heavily compressed (for example a 48 kbps M4A or Opus clip), re-encoding at a higher bitrate won't reduce it further—pick Ultra Small (32 kbps) for maximum reduction."
+      }
+    ],
+    relatedSlugs: ["video-to-audio", "audio-transcriber", "audio-cutter"]
   },
   {
     id: "video-metadata-remover",

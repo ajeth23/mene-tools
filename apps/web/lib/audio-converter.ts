@@ -1,13 +1,19 @@
-// 100% Client-Side Video-to-Audio Extraction & Encoding Engine (MP3 & Lossless WAV)
+// 100% Client-Side Audio Extraction & Compression Engine (MP3 & Lossless WAV)
 
 export type AudioOutputFormat = "mp3" | "wav";
+export type Mp3BitrateKbps = 32 | 48 | 64 | 96 | 128 | 192 | 320;
+export type AudioSampleRate = 16000 | 22050 | 44100 | 48000;
 
-export interface VideoToAudioOptions {
+export interface AudioProcessOptions {
   format: AudioOutputFormat;
-  bitrateKbps: 128 | 192 | 320;
-  sampleRate: 44100 | 48000 | 16000;
+  bitrateKbps: Mp3BitrateKbps;
+  sampleRate: AudioSampleRate;
   mono: boolean;
+  /** Optional suffix added before extension, e.g. "-compressed" */
+  fileNameSuffix?: string;
 }
+
+export type VideoToAudioOptions = AudioProcessOptions;
 
 export interface AudioConversionResult {
   blob: Blob;
@@ -16,6 +22,23 @@ export interface AudioConversionResult {
   duration: number;
   sampleRate: number;
   channels: number;
+  bitrateKbps?: number;
+}
+
+/**
+ * Estimates output file size in bytes from duration and encoding options.
+ */
+export function estimateAudioOutputBytes(
+  durationSeconds: number,
+  options: Pick<AudioProcessOptions, "format" | "bitrateKbps" | "sampleRate" | "mono">
+): number {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return 0;
+  if (options.format === "wav") {
+    const channels = options.mono ? 1 : 2;
+    return Math.round(durationSeconds * options.sampleRate * channels * 2 + 44);
+  }
+  // MP3 frame overhead adds ~2-5% on top of nominal CBR bitrate
+  return Math.round(durationSeconds * ((options.bitrateKbps * 1000) / 8) * 1.03);
 }
 
 function floatToInt16(input: Float32Array): Int16Array {
@@ -88,7 +111,10 @@ async function encodeAudioBufferToMp3(
   onProgress?: (pct: number) => void
 ): Promise<Blob> {
   const lame = await import("@breezystack/lamejs");
-  const Mp3Encoder = lame.Mp3Encoder || (lame as unknown as { default?: { Mp3Encoder?: typeof lame.Mp3Encoder } }).default?.Mp3Encoder;
+  const Mp3Encoder =
+    lame.Mp3Encoder ||
+    (lame as unknown as { default?: { Mp3Encoder?: typeof lame.Mp3Encoder } }).default
+      ?.Mp3Encoder;
   if (!Mp3Encoder) {
     throw new Error("MP3 encoder unavailable in this browser. Try WAV output.");
   }
@@ -101,7 +127,7 @@ async function encodeAudioBufferToMp3(
   const right = numChannels > 1 ? floatToInt16(buffer.getChannelData(1)) : undefined;
 
   const mp3Chunks: Uint8Array[] = [];
-  const blockSize = 1152 * 16; // encode in larger slices for speed, yielding periodically
+  const blockSize = 1152 * 16;
   const totalSamples = left.length;
 
   for (let i = 0; i < totalSamples; i += blockSize) {
@@ -120,7 +146,7 @@ async function encodeAudioBufferToMp3(
       onProgress(pct);
     }
 
-    // Yield briefly every ~2 seconds of audio so mobile UI stays responsive
+    // Yield briefly so mobile browsers stay responsive during encoding
     if (i > 0 && i % (blockSize * 8) === 0) {
       await new Promise((r) => setTimeout(r, 0));
     }
@@ -141,14 +167,15 @@ async function encodeAudioBufferToMp3(
 }
 
 /**
- * Decodes audio track from a local video file and converts it into MP3 or WAV.
+ * Decodes audio from any browser-supported video or audio file and encodes it to MP3 or WAV.
  */
-export async function convertVideoToAudio(
+export async function convertMediaToAudio(
   file: File,
-  options: VideoToAudioOptions,
+  options: AudioProcessOptions,
   onProgress?: (percent: number, stage: string) => void
 ): Promise<AudioConversionResult> {
-  onProgress?.(10, "Reading video file…");
+  const isAudioInput = file.type.startsWith("audio/");
+  onProgress?.(10, isAudioInput ? "Reading audio…" : "Reading video…");
   const arrayBuffer = await file.arrayBuffer();
 
   onProgress?.(22, "Decoding audio track…");
@@ -157,18 +184,23 @@ export async function convertVideoToAudio(
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new AudioCtx();
 
+  // MPEG-2 MP3 (16/22.05 kHz) caps at 160 kbps; bump to 44.1 kHz for >= 192 kbps
+  const safeSampleRate: AudioSampleRate =
+    options.format === "mp3" && options.bitrateKbps > 160 && options.sampleRate < 32000
+      ? 44100
+      : options.sampleRate;
+
   let rendered: AudioBuffer;
   try {
     const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
     const targetChannels = options.mono ? 1 : Math.min(2, decoded.numberOfChannels);
-    const targetRate = options.sampleRate;
 
-    if (decoded.sampleRate === targetRate && decoded.numberOfChannels === targetChannels) {
+    if (decoded.sampleRate === safeSampleRate && decoded.numberOfChannels === targetChannels) {
       rendered = decoded;
     } else {
       onProgress?.(32, "Resampling audio…");
-      const frameCount = Math.ceil(decoded.duration * targetRate);
-      const offline = new OfflineAudioContext(targetChannels, frameCount, targetRate);
+      const frameCount = Math.max(1, Math.ceil(decoded.duration * safeSampleRate));
+      const offline = new OfflineAudioContext(targetChannels, frameCount, safeSampleRate);
       const src = offline.createBufferSource();
       src.buffer = decoded;
       src.connect(offline.destination);
@@ -177,7 +209,9 @@ export async function convertVideoToAudio(
     }
   } catch {
     throw new Error(
-      "Could not decode audio from this video. Make sure the video contains an audio track in a browser-supported codec (MP4/AAC, WebM/Opus, MOV)."
+      isAudioInput
+        ? "Could not decode this audio file. Try MP3, WAV, M4A, OGG, or FLAC."
+        : "Could not decode audio from this video. Make sure it has a browser-supported audio track (MP4/AAC, WebM/Opus, MOV)."
     );
   } finally {
     if (ctx.state !== "closed") {
@@ -186,14 +220,15 @@ export async function convertVideoToAudio(
   }
 
   const baseName = file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
+  const suffix = options.fileNameSuffix || "";
   let blob: Blob;
   let ext: string;
   let mimeType: string;
 
   if (options.format === "mp3") {
-    onProgress?.(40, "Encoding MP3…");
+    onProgress?.(40, `Compressing MP3 (${options.bitrateKbps} kbps)…`);
     blob = await encodeAudioBufferToMp3(rendered, options.bitrateKbps, (pct) => {
-      onProgress?.(pct, "Encoding MP3…");
+      onProgress?.(pct, `Compressing MP3 (${options.bitrateKbps} kbps)…`);
     });
     ext = "mp3";
     mimeType = "audio/mpeg";
@@ -208,10 +243,13 @@ export async function convertVideoToAudio(
 
   return {
     blob,
-    fileName: `${baseName}.${ext}`,
+    fileName: `${baseName}${suffix}.${ext}`,
     mimeType,
     duration: rendered.duration,
     sampleRate: rendered.sampleRate,
     channels: rendered.numberOfChannels,
+    bitrateKbps: options.format === "mp3" ? options.bitrateKbps : undefined,
   };
 }
+
+export const convertVideoToAudio = convertMediaToAudio;

@@ -10,11 +10,43 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import {
-  convertVideoToAudio,
-  VideoToAudioOptions,
+  convertMediaToAudio,
+  estimateAudioOutputBytes,
+  AudioProcessOptions,
   AudioConversionResult,
+  Mp3BitrateKbps,
+  AudioSampleRate,
 } from "@/lib/audio-converter";
 import { formatShortTime } from "@/lib/audio-extract";
+
+type PresetId = "compact" | "standard" | "lossless";
+
+const PRESETS: Record<
+  PresetId,
+  {
+    label: string;
+    sublabel: string;
+    options: Pick<AudioProcessOptions, "format" | "bitrateKbps" | "sampleRate" | "mono">;
+  }
+> = {
+  compact: {
+    label: "Compact MP3",
+    sublabel: "64 kbps",
+    options: { format: "mp3", bitrateKbps: 64, sampleRate: 22050, mono: true },
+  },
+  standard: {
+    label: "Standard MP3",
+    sublabel: "128 kbps",
+    options: { format: "mp3", bitrateKbps: 128, sampleRate: 44100, mono: false },
+  },
+  lossless: {
+    label: "Lossless",
+    sublabel: "WAV",
+    options: { format: "wav", bitrateKbps: 128, sampleRate: 44100, mono: false },
+  },
+};
+
+const BITRATES: Mp3BitrateKbps[] = [32, 48, 64, 96, 128, 192, 320];
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
@@ -26,15 +58,12 @@ function formatBytes(bytes: number): string {
 
 export default function VideoToAudio() {
   const [file, setFile] = useState<File | null>(null);
-  const [videoUrl, setVideoUrl] = useState<string>("");
-  const [duration, setDuration] = useState<number>(0);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [duration, setDuration] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const [options, setOptions] = useState<VideoToAudioOptions>({
-    format: "mp3",
-    bitrateKbps: 192,
-    sampleRate: 44100,
-    mono: false,
-  });
+  const [preset, setPreset] = useState<PresetId>("compact");
+  const [options, setOptions] = useState<AudioProcessOptions>(PRESETS.compact.options);
   const [showOptions, setShowOptions] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -43,41 +72,33 @@ export default function VideoToAudio() {
   const [error, setError] = useState("");
 
   const [result, setResult] = useState<AudioConversionResult | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string>("");
-  const [isDragging, setIsDragging] = useState(false);
+  const [audioUrl, setAudioUrl] = useState("");
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const videoUrlRef = useRef("");
-  const audioUrlRef = useRef("");
-
-  useEffect(() => {
-    videoUrlRef.current = videoUrl;
-  }, [videoUrl]);
-
-  useEffect(() => {
-    audioUrlRef.current = audioUrl;
-  }, [audioUrl]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     return () => {
-      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
-      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
     };
-  }, []);
+  }, [videoUrl, audioUrl]);
 
-  const handleSelectFile = (f: File) => {
-    const valid =
-      f.type.startsWith("video/") || /\.(mp4|mov|m4v|webm|mkv|ogv)$/i.test(f.name);
-    if (!valid) {
-      setError("Use MP4, MOV, M4V, WebM, or MKV video files.");
+  const handleSelectFile = (selected: File) => {
+    const ext = selected.name.split(".").pop()?.toLowerCase() || "";
+    const isVideo =
+      selected.type.startsWith("video/") ||
+      ["mp4", "mov", "m4v", "webm", "mkv", "ogv"].includes(ext);
+
+    if (!isVideo) {
+      setError("Please select a video file (MP4, MOV, WebM, MKV).");
       return;
     }
 
     if (videoUrl) URL.revokeObjectURL(videoUrl);
     if (audioUrl) URL.revokeObjectURL(audioUrl);
 
-    setFile(f);
-    setVideoUrl(URL.createObjectURL(f));
+    setFile(selected);
+    setVideoUrl(URL.createObjectURL(selected));
     setDuration(0);
     setResult(null);
     setAudioUrl("");
@@ -106,39 +127,41 @@ export default function VideoToAudio() {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     setFile(null);
     setVideoUrl("");
-    setDuration(0);
-    setResult(null);
     setAudioUrl("");
+    setResult(null);
+    setDuration(0);
     setError("");
     setProgress(0);
     setStage("");
+  };
+
+  const applyPreset = (nextPreset: PresetId) => {
+    setPreset(nextPreset);
+    setOptions({ ...PRESETS[nextPreset].options });
+    setResult(null);
   };
 
   const handleConvert = async () => {
     if (!file || loading) return;
     setLoading(true);
     setError("");
-    if (audioUrl) URL.revokeObjectURL(audioUrl);
-    setAudioUrl("");
-    setResult(null);
     setProgress(5);
     setStage("Starting…");
+    setResult(null);
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+      setAudioUrl("");
+    }
 
     try {
-      const res = await convertVideoToAudio(file, options, (pct, stg) => {
+      const converted = await convertMediaToAudio(file, options, (pct, nextStage) => {
         setProgress(pct);
-        setStage(stg);
+        setStage(nextStage);
       });
-      const url = URL.createObjectURL(res.blob);
-      setResult(res);
-      setAudioUrl(url);
-      if (res.duration > 0) setDuration(res.duration);
+      setResult(converted);
+      setAudioUrl(URL.createObjectURL(converted.blob));
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to extract audio from this video."
-      );
+      setError(err instanceof Error ? err.message : "Could not extract audio from this video.");
     } finally {
       setLoading(false);
     }
@@ -154,6 +177,16 @@ export default function VideoToAudio() {
     document.body.removeChild(a);
   };
 
+  const estimatedBytes = duration > 0 ? estimateAudioOutputBytes(duration, options) : 0;
+  const savedPct =
+    file && result && file.size > 0
+      ? Math.round(((file.size - result.blob.size) / file.size) * 100)
+      : null;
+  const estSavedPct =
+    file && estimatedBytes > 0 && file.size > 0
+      ? Math.round(((file.size - estimatedBytes) / file.size) * 100)
+      : null;
+
   return (
     <div className="space-y-4 font-sans">
       <input
@@ -162,7 +195,7 @@ export default function VideoToAudio() {
         accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.ogv"
         onChange={handleFileInput}
         className="hidden"
-        aria-label="Upload video to convert to audio"
+        aria-label="Select video file"
       />
 
       {error && (
@@ -202,7 +235,7 @@ export default function VideoToAudio() {
             Select video
           </p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            MP4 · MOV · WebM · MKV → MP3 or WAV
+            MP4 · MOV · WebM · MKV → Compressed MP3 or WAV
           </p>
         </div>
       ) : (
@@ -254,69 +287,113 @@ export default function VideoToAudio() {
             />
           </div>
 
-          {/* Always-visible Format Segmented Picker */}
-          <div className="ios-segmented grid-cols-2">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setOptions((prev) => ({ ...prev, format: "mp3" }))}
-              className={`ios-segment ${options.format === "mp3" ? "is-active" : ""}`}
-            >
-              <span>MP3</span>
-              <span className="text-[10.5px] opacity-60">{options.bitrateKbps}k</span>
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => setOptions((prev) => ({ ...prev, format: "wav" }))}
-              className={`ios-segment ${options.format === "wav" ? "is-active" : ""}`}
-            >
-              <span>WAV</span>
-              <span className="text-[10.5px] opacity-60">Lossless</span>
-            </button>
+          {/* Always-visible 3-way Output Preset Picker */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between px-1 text-xs">
+              <span className="font-medium text-zinc-500 dark:text-zinc-400">Output</span>
+              {estimatedBytes > 0 && (
+                <span className="font-mono text-zinc-500 dark:text-zinc-400">
+                  Est. ~{formatBytes(estimatedBytes)}
+                  {estSavedPct !== null && estSavedPct > 0 ? ` (−${estSavedPct}%)` : ""}
+                </span>
+              )}
+            </div>
+            <div className="ios-segmented grid-cols-3">
+              {(Object.keys(PRESETS) as PresetId[]).map((key) => {
+                const item = PRESETS[key];
+                const active = preset === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => applyPreset(key)}
+                    className={`ios-segment flex-col py-1.5 leading-tight ${
+                      active ? "is-active" : ""
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-[10px] font-mono opacity-65">{item.sublabel}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Collapsible iOS Options Sheet */}
+          {/* Collapsible Fine-Tuning Options Sheet */}
           {showOptions && (
-            <div className="rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 p-3.5">
-              <div className="rounded-xl bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-900 overflow-hidden">
-                {options.format === "mp3" && (
-                  <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
-                    <span className="text-sm text-zinc-700 dark:text-zinc-300">Bitrate</span>
-                    <select
-                      disabled={loading}
-                      value={options.bitrateKbps}
-                      onChange={(e) =>
-                        setOptions((prev) => ({
-                          ...prev,
-                          bitrateKbps: Number(e.target.value) as VideoToAudioOptions["bitrateKbps"],
-                        }))
-                      }
-                      className="bg-transparent text-right text-sm font-medium text-zinc-900 dark:text-zinc-100 outline-none"
-                    >
-                      <option value={128} className="bg-white dark:bg-zinc-950">128 kbps</option>
-                      <option value={192} className="bg-white dark:bg-zinc-950">192 kbps</option>
-                      <option value={320} className="bg-white dark:bg-zinc-950">320 kbps</option>
-                    </select>
+            <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/80 p-3.5 space-y-3">
+              {options.format === "mp3" && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-0.5 text-xs">
+                    <span className="text-zinc-500 dark:text-zinc-400 font-medium">
+                      MP3 Bitrate
+                    </span>
+                    <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                      {options.bitrateKbps} kbps
+                    </span>
                   </div>
-                )}
+                  <div className="grid grid-cols-7 gap-1">
+                    {BITRATES.map((br) => (
+                      <button
+                        key={br}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => {
+                          setOptions((prev) => ({
+                            ...prev,
+                            bitrateKbps: br,
+                            sampleRate:
+                              br > 160 && prev.sampleRate < 32000 ? 44100 : prev.sampleRate,
+                          }));
+                          setResult(null);
+                        }}
+                        className={`h-8 rounded-lg text-[11px] font-mono font-medium transition-colors cursor-pointer ${
+                          options.bitrateKbps === br
+                            ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950"
+                            : "bg-white dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
+                        }`}
+                      >
+                        {br}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
+              <div className="rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-900">
                 <div className="flex items-center justify-between px-3.5 min-h-[44px] gap-3">
-                  <span className="text-sm text-zinc-700 dark:text-zinc-300">Sample rate</span>
+                  <label
+                    htmlFor="v2a-rate"
+                    className="text-sm text-zinc-700 dark:text-zinc-300"
+                  >
+                    Sample rate
+                  </label>
                   <select
+                    id="v2a-rate"
                     disabled={loading}
                     value={options.sampleRate}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       setOptions((prev) => ({
                         ...prev,
-                        sampleRate: Number(e.target.value) as VideoToAudioOptions["sampleRate"],
-                      }))
-                    }
+                        sampleRate: Number(e.target.value) as AudioSampleRate,
+                      }));
+                      setResult(null);
+                    }}
                     className="bg-transparent text-right text-sm font-medium text-zinc-900 dark:text-zinc-100 outline-none"
                   >
-                    <option value={44100} className="bg-white dark:bg-zinc-950">44.1 kHz</option>
-                    <option value={48000} className="bg-white dark:bg-zinc-950">48 kHz</option>
-                    <option value={16000} className="bg-white dark:bg-zinc-950">16 kHz (Voice)</option>
+                    <option value={16000} className="bg-white dark:bg-zinc-950">
+                      16 kHz (Voice)
+                    </option>
+                    <option value={22050} className="bg-white dark:bg-zinc-950">
+                      22.05 kHz (Compact)
+                    </option>
+                    <option value={44100} className="bg-white dark:bg-zinc-950">
+                      44.1 kHz (Standard)
+                    </option>
+                    <option value={48000} className="bg-white dark:bg-zinc-950">
+                      48 kHz (Studio)
+                    </option>
                   </select>
                 </div>
 
@@ -327,7 +404,10 @@ export default function VideoToAudio() {
                     role="switch"
                     aria-checked={options.mono}
                     disabled={loading}
-                    onClick={() => setOptions((prev) => ({ ...prev, mono: !prev.mono }))}
+                    onClick={() => {
+                      setOptions((prev) => ({ ...prev, mono: !prev.mono }));
+                      setResult(null);
+                    }}
                     className={`ios-switch ${options.mono ? "is-on" : ""}`}
                   >
                     <span className="ios-switch-thumb" />
@@ -355,7 +435,7 @@ export default function VideoToAudio() {
             </div>
           )}
 
-          {/* Output Audio Preview */}
+          {/* Output Audio Preview + Size Savings */}
           {result && audioUrl && (
             <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 text-xs">
@@ -363,8 +443,15 @@ export default function VideoToAudio() {
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span className="truncate">{result.fileName}</span>
                 </span>
-                <span className="font-mono text-emerald-700/80 dark:text-emerald-400/80 shrink-0">
-                  {formatBytes(result.blob.size)}
+                <span className="inline-flex items-center gap-1.5 font-mono shrink-0">
+                  <span className="text-emerald-700/70 dark:text-emerald-400/70">
+                    {formatBytes(file.size)} → {formatBytes(result.blob.size)}
+                  </span>
+                  {savedPct !== null && savedPct > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-semibold">
+                      −{savedPct}%
+                    </span>
+                  )}
                 </span>
               </div>
               <audio src={audioUrl} controls className="w-full h-10" />
@@ -399,7 +486,11 @@ export default function VideoToAudio() {
                 disabled={loading}
                 className="w-full min-h-[48px] px-5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-[15px] font-semibold transition-all disabled:opacity-50 cursor-pointer"
               >
-                {loading ? "Converting…" : `Convert to ${options.format.toUpperCase()}`}
+                {loading
+                  ? "Extracting…"
+                  : options.format === "mp3"
+                  ? `Extract MP3 (${options.bitrateKbps} kbps)`
+                  : "Extract Lossless WAV"}
               </button>
             )}
           </div>

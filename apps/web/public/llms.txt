@@ -44,7 +44,8 @@ Beautify, inspect, and generate developer payloads locally.
 - **Diff Checker**: `/productivity/diff-checker` - Side-by-side git-style difference comparing engine for texts or codes.
 - **Video Transcriber (New)**: `/media/video-transcriber` - Transcribe MP4, MOV, and WebM videos into timestamped text, SRT, and VTT subtitles 100% locally using selectable Whisper models (Fast, Balanced, Accurate).
 - **Audio Transcriber (New)**: `/media/audio-transcriber` - Transcribe MP3, WAV, M4A, OGG, and FLAC audio into timestamped text, SRT, and VTT 100% locally using selectable Whisper models.
-- **Video to Audio (New)**: `/media/video-to-audio` - Extract audio tracks from MP4, MOV, and WebM videos into MP3 (128/192/320 kbps) or lossless WAV 100% locally in your browser.
+- **Video to Audio (New)**: `/media/video-to-audio` - Extract compressed MP3 (32–320 kbps) or lossless WAV audio from MP4, MOV, and WebM videos 100% locally in your browser.
+- **Audio Compressor (New)**: `/media/audio-compressor` - Shrink MP3, WAV, M4A, OGG, and FLAC audio files by up to 95% locally using Ultra (32 kbps), Compact (64 kbps), or Balanced (96 kbps) MP3 presets.
 - **Video Metadata Remover (New)**: `/media/video-metadata-remover` - Inspect and strip MP4, MOV, WebM, and MKV container metadata, C2PA uuid boxes, QuickTime device/GPS tags, and timestamps 100% locally.
 - **Voice Recorder**: `/media/voice-recorder` - Record and download high-quality audio segments locally.
 - **Screen Recorder**: `/media/screen-recorder` - Record displays or individual tabs straight from browser canvas streams.
