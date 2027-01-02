@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 import {
   Upload,
   Download,
@@ -9,7 +8,6 @@ import {
   AlertTriangle,
   SlidersHorizontal,
   CheckCircle2,
-  Captions,
 } from "lucide-react";
 import {
   convertVideoToAudio,
@@ -405,18 +403,6 @@ export default function VideoToAudio() {
               </button>
             )}
           </div>
-
-          {result && (
-            <div className="pt-1 flex justify-end">
-              <Link
-                href="/media/audio-transcriber"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-600 dark:text-orange-400 hover:underline"
-              >
-                <Captions className="w-3.5 h-3.5" />
-                <span>Need text? Open Audio Transcriber</span>
-              </Link>
-            </div>
-          )}
         </div>
       )}
     </div>

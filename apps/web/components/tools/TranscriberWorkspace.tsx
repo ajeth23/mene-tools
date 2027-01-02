@@ -11,8 +11,6 @@ import {
   AlertTriangle,
   Play,
   SlidersHorizontal,
-  FileVideo,
-  FileAudio,
   ArrowRight,
 } from "lucide-react";
 import {
@@ -340,24 +338,6 @@ export default function TranscriberWorkspace({ mode }: TranscriberWorkspaceProps
 
   return (
     <div className="space-y-4 font-sans">
-      {/* iOS Segmented Mode Switcher: Video | Audio */}
-      <div className="ios-segmented grid-cols-2 max-w-[240px]">
-        <Link
-          href="/media/video-transcriber"
-          className={`ios-segment ${!isAudioMode ? "is-active" : ""}`}
-        >
-          <FileVideo className="w-3.5 h-3.5" />
-          <span>Video</span>
-        </Link>
-        <Link
-          href="/media/audio-transcriber"
-          className={`ios-segment ${isAudioMode ? "is-active" : ""}`}
-        >
-          <FileAudio className="w-3.5 h-3.5" />
-          <span>Audio</span>
-        </Link>
-      </div>
-
       <input
         ref={fileInputRef}
         type="file"

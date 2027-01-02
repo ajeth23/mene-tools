@@ -1171,10 +1171,10 @@ button:disabled {
   background: #111114;
   border-color: #222228;
 }
-.ios-group-card > details + details {
+.ios-group-card > * + * {
   border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
-.dark .ios-group-card > details + details {
+.dark .ios-group-card > * + * {
   border-top-color: #1f1f25;
 }
 

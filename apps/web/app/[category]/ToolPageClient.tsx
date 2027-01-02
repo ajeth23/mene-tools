@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import {
   Star,
   ChevronLeft,
-  ArrowRight,
+  ChevronRight,
   Check,
   Share,
   ChevronDown,
@@ -289,28 +289,45 @@ export default function ToolPageClient({ slug }: ToolPageClientProps) {
               ))}
             </div>
 
-            {/* Horizontal / Compact Related Tools Pills */}
+            {/* iOS Grouped Recommendations Sheet */}
             {relatedTools.length > 0 && (
               <div className="space-y-2.5">
-                <h2 className="px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                  Related
-                </h2>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible">
+                <div className="px-1 flex items-center justify-between">
+                  <h2 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    Recommended for you
+                  </h2>
+                  <Link
+                    href={`/${tool.category.toLowerCase()}`}
+                    className="text-xs font-medium text-orange-600 dark:text-orange-400 hover:opacity-80 transition-opacity"
+                  >
+                    All {tool.category}
+                  </Link>
+                </div>
+                <div className="ios-group-card">
                   {relatedTools.map((rel) => (
                     <Link
                       key={rel.id}
                       href={getToolPath(rel.category, rel.slug)}
-                      className="group flex items-center justify-between gap-2.5 px-4 min-h-[46px] rounded-2xl bg-white dark:bg-[#141417] border border-zinc-200/70 dark:border-zinc-800/80 hover:border-orange-500/60 transition-colors shrink-0 sm:shrink"
+                      className="group flex items-center gap-3.5 px-4 sm:px-5 py-3.5 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50 transition-colors"
                     >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span className="text-zinc-700 dark:text-zinc-300 group-hover:text-orange-500 transition-colors shrink-0">
-                          <ToolIcon name={rel.iconName} size={16} />
+                      <span className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 group-hover:bg-orange-500/10 group-hover:text-orange-500 flex items-center justify-center shrink-0 transition-colors">
+                        <ToolIcon name={rel.iconName} size={18} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors truncate">
+                            {rel.name}
+                          </span>
+                          {rel.isNew && <span className="new-badge">New</span>}
                         </span>
-                        <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
-                          {rel.name}
+                        <span className="block text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                          {rel.description}
                         </span>
                       </span>
-                      <ArrowRight size={14} className="text-zinc-400 group-hover:text-orange-500 transition-colors shrink-0" />
+                      <ChevronRight
+                        size={16}
+                        className="text-zinc-300 dark:text-zinc-700 group-hover:text-orange-500 group-hover:translate-x-0.5 transition-all shrink-0"
+                      />
                     </Link>
                   ))}
                 </div>
