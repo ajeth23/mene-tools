@@ -5,7 +5,7 @@ import { buildWebsiteJsonLd, OG_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/seo
 export const metadata: Metadata = {
   title: "Mene Tools — Free Private Browser Utilities for PDFs, Images, Video & Code",
   description:
-    "26 fast, browser-native utilities for PDFs, images, video transcription, AI metadata removal, and developer workflows. 100% client-side with zero uploads.",
+    "28 fast, browser-native utilities for PDFs, images, video & audio transcription, video-to-MP3 conversion, AI metadata removal, and developer workflows. 100% client-side with zero uploads.",
   alternates: {
     canonical: SITE_URL,
   },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Mene Tools — Private Everyday Browser Utilities",
     description:
-      "26 free browser-native utilities for PDFs, images, video transcription, AI metadata removal & code. Zero uploads.",
+      "28 free browser-native utilities for PDFs, images, video & audio transcription, video-to-MP3, AI metadata removal & code. Zero uploads.",
     images: [OG_IMAGE_URL],
   },
 };

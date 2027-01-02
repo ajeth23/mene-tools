@@ -706,8 +706,7 @@ export const TOOLS_LIST: ToolMetadata[] = [
     isNew: true,
     keywords: [
       "video transcriber",
-      "audio transcriber",
-      "speech to text local",
+      "video to text local",
       "whisper browser",
       "video to text offline",
       "generate srt subtitles",
@@ -716,29 +715,29 @@ export const TOOLS_LIST: ToolMetadata[] = [
       "local ai transcription",
       "no upload transcription"
     ],
-    description: "Transcribe MP4, MOV, WebM, MP3, and WAV files into timestamped text, SRT, and VTT subtitles 100% locally using Whisper in your browser.",
-    seoTitle: "Free Local Video & Audio Transcriber — Whisper Speech to Text & SRT | Mene Tools",
-    seoDesc: "Transcribe video and audio to text, SRT, and VTT subtitles 100% locally in your browser using Whisper WebGPU/WASM. Zero uploads and free.",
+    description: "Transcribe MP4, MOV, and WebM videos into timestamped text, SRT, and VTT subtitles 100% locally using selectable Whisper models.",
+    seoTitle: "Free Local Video Transcriber — Whisper Video to Text, SRT & VTT | Mene Tools",
+    seoDesc: "Transcribe MP4, MOV & WebM videos to text, SRT, and VTT subtitles 100% locally in your browser. Choose Fast, Balanced, or Accurate Whisper models with zero uploads.",
     iconName: "Captions",
     usageCount: "51.4K",
     benefits: [
       "100% private: audio is extracted and transcribed locally with Whisper WebGPU/WASM",
-      "Supports 90+ languages with Fast (Tiny), Balanced (Base), and Accurate (Small) models",
-      "Clickable timestamps synced to playback plus one-click TXT, SRT, and WebVTT export"
+      "Choose between Fast (Tiny ~40 MB), Balanced (Base ~75 MB), and Accurate (Small ~250 MB) models",
+      "Clickable timestamps synced to video playback plus one-click TXT, SRT, and WebVTT export"
     ],
     howItWorks: [
-      "Drop a video (MP4, MOV, WebM) or audio file (MP3, WAV, M4A) onto the workspace.",
-      "Pick your model size (Fast, Balanced, or Accurate), language, and task.",
-      "Click Transcribe Locally, click any timestamp to jump in playback, and export TXT, SRT, or VTT."
+      "Drop a video file (MP4, MOV, M4V, WebM, MKV) onto the workspace.",
+      "Pick a Whisper model (Fast, Balanced, or Accurate) and optional language or English translation.",
+      "Tap Transcribe, click any timestamp to jump in playback, and export TXT, SRT, or VTT."
     ],
     faqs: [
       {
-        question: "Are my video or audio files uploaded to a server?",
+        question: "Are my video files uploaded to a server?",
         answer: "No. Audio is decoded in your browser and transcribed locally inside a Web Worker using open-source Whisper ONNX models via WebGPU or WASM. Your files never leave your device."
       },
       {
-        question: "Why does the first transcription take a moment to start?",
-        answer: "The first time you choose a model (Tiny ~40 MB, Base ~75 MB, or Small ~250 MB), your browser downloads the open-source Whisper weights once and caches them locally. Subsequent runs load from cache and work offline."
+        question: "Which Whisper model should I choose?",
+        answer: "Fast (Tiny, ~40 MB) is best for quick drafts and mobile devices; Balanced (Base, ~75 MB) improves punctuation and accents; Accurate (Small, ~250 MB) delivers the highest accuracy for technical terms or non-English audio. Each model downloads once and stays cached locally."
       },
       {
         question: "Can I export subtitles for YouTube or video editors?",
@@ -749,7 +748,110 @@ export const TOOLS_LIST: ToolMetadata[] = [
         answer: "Clips up to 15–30 minutes transcribe smoothly on most laptops and desktops. Using Chrome or Edge with WebGPU enabled provides the fastest speeds."
       }
     ],
-    relatedSlugs: ["video-metadata-remover", "audio-cutter", "voice-recorder"]
+    relatedSlugs: ["audio-transcriber", "video-to-audio", "video-metadata-remover"]
+  },
+  {
+    id: "audio-transcriber",
+    name: "Audio Transcriber",
+    slug: "audio-transcriber",
+    category: "Media",
+    isNew: true,
+    keywords: [
+      "audio transcriber",
+      "audio to text local",
+      "mp3 to text free",
+      "wav to text offline",
+      "m4a voice memo transcriber",
+      "whisper audio transcription",
+      "podcast transcriber local",
+      "speech to text no upload",
+      "srt from audio"
+    ],
+    description: "Transcribe MP3, WAV, M4A, OGG, and FLAC audio recordings into timestamped text, SRT, and VTT locally with selectable Whisper models.",
+    seoTitle: "Free Local Audio Transcriber — Whisper MP3, WAV & M4A to Text | Mene Tools",
+    seoDesc: "Transcribe MP3, WAV, M4A, OGG & FLAC audio to text, SRT, and VTT locally in your browser using Fast, Balanced, or Accurate Whisper models. Zero uploads.",
+    iconName: "AudioLines",
+    usageCount: "39.2K",
+    benefits: [
+      "100% private: voice memos, interviews, and podcasts never leave your device",
+      "Selectable Fast (40 MB), Balanced (75 MB), and Accurate (250 MB) local Whisper models",
+      "Click any timestamp to seek the audio player and export clean TXT, SRT, or WebVTT"
+    ],
+    howItWorks: [
+      "Drop an audio file (MP3, WAV, M4A, OGG, FLAC, or WebM) onto the workspace.",
+      "Choose your Whisper model (Fast, Balanced, or Accurate) and language if needed.",
+      "Tap Transcribe, jump to any spoken line by clicking its timestamp, and copy or download TXT, SRT, or VTT."
+    ],
+    faqs: [
+      {
+        question: "Are my audio recordings uploaded anywhere?",
+        answer: "Never. Your audio is decoded in browser memory and transcribed on your own device using local Whisper ONNX weights. Nothing is transmitted to any server."
+      },
+      {
+        question: "Does it support iPhone Voice Memos (M4A) and podcasts (MP3)?",
+        answer: "Yes. Any browser-decodable audio format—including MP3, WAV, M4A/AAC, OGG, Opus, and FLAC—works directly."
+      },
+      {
+        question: "Can I switch between Fast, Balanced, and Accurate models?",
+        answer: "Yes. Pick your preferred model right above the Transcribe button. Models download once into browser cache and reuse offline on future runs."
+      },
+      {
+        question: "Can it translate foreign audio into English?",
+        answer: "Yes. Open the Language options row and toggle Translate to English to output English text and subtitles from 90+ source languages."
+      }
+    ],
+    relatedSlugs: ["video-transcriber", "video-to-audio", "audio-cutter"]
+  },
+  {
+    id: "video-to-audio",
+    name: "Video to Audio",
+    slug: "video-to-audio",
+    category: "Media",
+    isNew: true,
+    keywords: [
+      "video to audio converter",
+      "video to mp3 local",
+      "extract audio from mp4",
+      "mp4 to mp3 browser",
+      "mov to wav offline",
+      "video to wav converter",
+      "no upload mp4 to mp3",
+      "client-side audio extractor"
+    ],
+    description: "Extract audio tracks from MP4, MOV, and WebM videos into MP3 or lossless WAV 100% locally in your browser with custom bitrate and sample rate.",
+    seoTitle: "Free Local Video to Audio Converter — Extract MP3 & WAV from MP4/MOV | Mene Tools",
+    seoDesc: "Convert MP4, MOV & WebM videos to MP3 (128–320 kbps) or lossless WAV locally in your browser. Zero uploads, instant download, works on desktop and mobile.",
+    iconName: "FileAudio",
+    usageCount: "46.7K",
+    benefits: [
+      "100% client-side: extract audio directly from video files without uploading a single byte",
+      "Export crisp MP3 (128, 192, or 320 kbps) or uncompressed 16-bit PCM WAV",
+      "Optional sample rate (44.1 / 48 / 16 kHz) and mono downmix controls with instant playback preview"
+    ],
+    howItWorks: [
+      "Select or drop an MP4, MOV, M4V, WebM, or MKV video file.",
+      "Pick MP3 or WAV (and optionally adjust bitrate, sample rate, or mono in Options).",
+      "Tap Extract Audio, preview the result in the built-in player, and download or send it straight to Audio Transcriber."
+    ],
+    faqs: [
+      {
+        question: "Does Video to Audio upload my video to a server?",
+        answer: "No. Your browser decodes the video's audio track locally with the Web Audio API and encodes MP3 or WAV right on your device."
+      },
+      {
+        question: "Should I choose MP3 or WAV?",
+        answer: "Choose MP3 (192 or 320 kbps) for small, shareable audio files and podcasts. Choose WAV for lossless, uncompressed editing audio or maximum fidelity."
+      },
+      {
+        question: "Does this require downloading any AI model?",
+        answer: "No. Video to Audio uses built-in browser audio decoding and a lightweight local MP3/WAV encoder—it works instantly with zero model downloads."
+      },
+      {
+        question: "Why did a video fail to extract?",
+        answer: "Make sure the video has an audio track and uses a browser-playable audio codec such as AAC (MP4/MOV) or Opus/Vorbis (WebM). Exotic codecs like AC-3/DTS may not be decodable in some browsers."
+      }
+    ],
+    relatedSlugs: ["audio-transcriber", "video-transcriber", "audio-cutter"]
   },
   {
     id: "video-metadata-remover",

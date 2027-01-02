@@ -10,6 +10,7 @@
     "clean": "next clean"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@hookform/resolvers": "^5.2.1",
     "@huggingface/transformers": "^4.4.0",
     "@imgly/background-removal": "^1.7.0",

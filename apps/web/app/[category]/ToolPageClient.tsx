@@ -47,6 +47,8 @@ const MarkdownPreviewer = dynamic(() => import("@/components/tools/MarkdownPrevi
 const WordCounter = dynamic(() => import("@/components/tools/WordCounter"), { ssr: false, loading: LoadingTool });
 const DiffChecker = dynamic(() => import("@/components/tools/DiffChecker"), { ssr: false, loading: LoadingTool });
 const VideoTranscriber = dynamic(() => import("@/components/tools/VideoTranscriber"), { ssr: false, loading: LoadingTool });
+const AudioTranscriber = dynamic(() => import("@/components/tools/AudioTranscriber"), { ssr: false, loading: LoadingTool });
+const VideoToAudio = dynamic(() => import("@/components/tools/VideoToAudio"), { ssr: false, loading: LoadingTool });
 const VideoMetadataRemover = dynamic(() => import("@/components/tools/VideoMetadataRemover"), { ssr: false, loading: LoadingTool });
 const VoiceRecorder = dynamic(() => import("@/components/tools/VoiceRecorder"), { ssr: false, loading: LoadingTool });
 const ScreenRecorder = dynamic(() => import("@/components/tools/ScreenRecorder"), { ssr: false, loading: LoadingTool });
@@ -171,6 +173,10 @@ export default function ToolPageClient({ slug }: ToolPageClientProps) {
         return <DiffChecker />;
       case "video-transcriber":
         return <VideoTranscriber />;
+      case "audio-transcriber":
+        return <AudioTranscriber />;
+      case "video-to-audio":
+        return <VideoToAudio />;
       case "video-metadata-remover":
         return <VideoMetadataRemover />;
       case "voice-recorder":
