@@ -1,12 +1,12 @@
 // Dedicated Web Worker for 100% local Whisper transcription via @huggingface/transformers
 import { pipeline, env, type AutomaticSpeechRecognitionPipeline } from "@huggingface/transformers";
 
-// Always fetch models & ONNX WASM runtime from CDN and cache in browser Cache API
+// Always fetch models from Hugging Face CDN and cache in browser Cache API.
+// Let @huggingface/transformers@4.4.0 manage its built-in onnxruntime-web@1.31.1 CDN wasmPaths & WASM cache automatically.
 env.allowLocalModels = false;
 env.useBrowserCache = true;
-if (env.backends?.onnx?.wasm) {
-  env.backends.onnx.wasm.wasmPaths =
-    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
+if (env.backends?.onnx?.wasm && !self.crossOriginIsolated) {
+  env.backends.onnx.wasm.numThreads = 1;
 }
 
 let activeModelId = "";
@@ -48,7 +48,7 @@ async function getTranscriber(
   const loadWithDevice = async (device: "webgpu" | "wasm") => {
     const pipe = (await (pipeline as any)("automatic-speech-recognition", modelId, {
       device,
-      dtype: device === "webgpu" ? { encoder_model: "fp32", decoder_model_merged: "q4" } : "q8",
+      dtype: "q8",
       progress_callback: (data: ProgressPayload) => {
         onProgress(data);
       },

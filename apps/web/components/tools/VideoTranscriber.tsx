@@ -57,7 +57,7 @@ export default function VideoTranscriber() {
   const [isVideo, setIsVideo] = useState<boolean>(true);
   const [duration, setDuration] = useState<number>(0);
 
-  const [modelTier, setModelTier] = useState<ModelTier>("base");
+  const [modelTier, setModelTier] = useState<ModelTier>("tiny");
   const [language, setLanguage] = useState<string>("auto");
   const [task, setTask] = useState<"transcribe" | "translate">("transcribe");
   const [showOptions, setShowOptions] = useState<boolean>(false);
